@@ -43,7 +43,7 @@ réécrit puis la relance seul, en général dans la minute. L'Atelier l'affiche
 
 ## Installation (déjà faite)
 
-- Dossier sur PC-NVIDIA : `C:\Users\AI\kit-atelier` (atelier.py, atelier.html, atelier.json, base atelier.db).
+- Dossier sur PC-NVIDIA : `C:\Users\AI\kit-atelier` (atelier.py, salons.py, basalte.html, atelier.json, base atelier.db ; l'ancienne page reste sur /ancien).
 - Tâche planifiée `Basalte_Atelier` (démarre seule, relancée 3 fois si elle s'arrête), pare-feu
   « Basalte - Atelier (reseau local) » sur le port 11600.
 - Réinstaller : `powershell -ExecutionPolicy Bypass -File installer-atelier.ps1` dans le dossier.
@@ -55,3 +55,20 @@ réécrit puis la relance seul, en général dans la minute. L'Atelier l'affiche
 - Les demandes au relais pendant un essai sont toutes celles du moment, pas seulement celles de cet agent
   (le relais ne sait pas encore quel agent appelle).
 - Le texte « Réflexion brute du modèle » est celui que le modèle fournit, tel quel.
+
+## La nouvelle interface (Atelier Basalte, 17/12/2026)
+
+- Page `basalte.html`, servie sur `/` (l'ancienne `atelier.html` reste sur `/ancien` le temps de la transition).
+- Quatre colonnes : le rail (Salons, Missions, Équipe, Suivi, Machines, jauges des deux cartes graphiques,
+  notifications), la liste de la section, le fil principal, et l'équipe à droite.
+- La colonnade : une colonne de basalte par agent ; sa hauteur suit ce qu'il fait (outil > recherche > réflexion > libre),
+  vert olivine = au travail, bleu glacier = attend, magma = t'attend. Clic = son profil.
+- Salons (`salons.py`) : miroir en lecture du serveur Discord (salons écrits, fils du forum projets, chat des salons vocaux),
+  relu toutes les quelques secondes avec le jeton du bot de Nestor, côté serveur seulement. Chaque salon d'atelier est relié
+  à son agent (champ `salon` de `equipe.json`).
+- Parole directe : écrire dans un salon ou un message direct envoie le texte à l'agent par le serveur API de Hermes
+  (127.0.0.1:8642, clé API_SERVER_KEY lue dans le .env de Hermes). La réponse s'écrit en direct, avec les outils utilisés,
+  et les boutons Préciser (steer) et Arrêter (stop). Rien n'est posté sur Discord au nom du fondateur.
+  Le serveur API s'allume quand API_SERVER_KEY (16 caractères ou plus) est dans le .env de Hermes, et dans le .env de chaque
+  profil pour les adresses /p/<profil>/.
+- Ctrl+K : aller à un salon, un agent ou une mission. @nom dans la saisie : choisir l'agent qui répond.

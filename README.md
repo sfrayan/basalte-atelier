@@ -1,64 +1,108 @@
-# Atelier Basalte : le poste de travail des agents
+![Atelier Basalte](assets/banniere.png)
 
-Une page web pour travailler avec les neuf agents de la Ruche comme avec une équipe : tu donnes une mission au chef de projet, et tu vois en direct ce que chaque agent fait vraiment.
+<p align="center">![Licence MIT](https://img.shields.io/badge/licence-MIT-386BFF) ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-00D9FF) ![Python](https://img.shields.io/badge/Python-3.11%2B-925CFF) ![Sans dépendance](https://img.shields.io/badge/d%C3%A9pendances-aucune-111B2B)</p>
 
-## Les vues
+<p align="center"><b>Le poste de travail de l'équipe d'IA : des salons comme sur Discord, et en plus ce que chaque agent fait vraiment, à la seconde près.</b></p>
 
-| Vue | Ce qu'on y fait |
-|---|---|
-| **Espace** | Tes missions à gauche, la conversation avec Nestor au centre, les agents de la mission à droite avec leur état réel (réfléchit, utilise un outil, attend le modèle, attend une autre carte, bloqué), la machine et le modèle utilisés |
-| **Fil d'un agent** | Un fil par carte et par essai : ses vrais messages, les outils appelés avec leurs arguments et résultats, la durée, les demandes faites au relais. Boutons : relancer, consigne, réassigner, priorité, annuler |
-| **Graphe** | Qui a confié quoi à qui (trait plein) et qui attend qui (pointillé), avec la chronologie |
-| **Validations** | Les actions sensibles attendent ton accord, avec le code |
-| **Activité, Tâches, Cluster, Historique** | Le reste : le fil de tout ce qui bouge, les cartes, l'état des machines, les anciennes missions |
+---
+
+## Sommaire
+- [En image](#en-image)
+- [Ce qu'il sait faire](#ce-quil-sait-faire)
+- [Comment ça marche](#comment-ça-marche)
+- [Ce qu'il y a dans le dépôt](#ce-quil-y-a-dans-le-dépôt)
+- [Démarrage rapide](#démarrage-rapide)
+- [Documentation](#documentation)
+- [Limites](#limites)
+
+## En image
+
+![L'Atelier](assets/atelier.png)
+
+## Ce qu'il sait faire
+
+- 💬 **Salons et messages directs** : le miroir du serveur Discord de la Ruche, et une conversation directe avec chaque agent.
+- 🏛️ **La colonnade** : une colonne de basalte par agent, dont la hauteur et la couleur disent ce qu'il fait (au travail, attend, t'attend).
+- 🔎 **Le vrai travail** : les outils utilisés, les cartes en cours, ce qui bloque, en direct.
+- 🎯 **Missions** : tu confies un travail à Nestor, il le découpe en cartes ; tu suis, tu mets en pause, tu annules.
+- ✋ **Préciser ou arrêter** un agent pendant qu'il travaille.
+- 🔐 **Validations** : ce qui sort de la maison attend ton accord, avec ton code.
+- 🖥️ **Machines** : les deux cartes graphiques et la file d'attente du contrôleur.
+- ⌨️ `Ctrl+K` pour aller partout, `@nom` pour choisir qui répond.
+
+Pensé pour le **portable posé à côté** : on le laisse ouvert comme un écran de suivi.
 
 ## Comment ça marche
 
 ```mermaid
 flowchart LR
-  N[Navigateur<br/>PC, portable, téléphone] -->|code une fois par appareil| A[atelier.py :11600]
-  A -->|lecture seule| K[(kanban.db de Hermes)]
-  A -->|lecture seule| S[(state.db de chaque profil)]
-  A -->|hermes kanban create / block / ...| H[Hermes]
-  A -->|état des machines| C[Contrôleur :11500]
-  A --- B[(atelier.db : missions, appareils, validations)]
+  N[Navigateur<br/>portable, téléphone] -- code une fois par appareil --> A[atelier.py :11600]
+  A -- lecture seule --> B[(Bases de Hermes<br/>conversations, kanban)]
+  A -- parole directe --> API[Serveur API de Hermes<br/>127.0.0.1:8642]
+  A -- miroir des salons --> S[salons.py]
+  S --> D[(Discord)]
+  A -- état, code --> C[Contrôleur :11500]
+  A -- missions, validations --> K[hermes kanban]
 ```
 
-- Une **mission** est une carte racine « Mission : … » confiée à Nestor, avec son propre espace (`odm-xxxxxxxx`). Nestor la découpe en cartes pour les autres.
-- L'Atelier ne touche jamais aux bases de Hermes : il lit, et il agit seulement par les commandes officielles (`hermes kanban …`).
-- Il tourne à part du contrôleur : le redémarrer ne dérange ni les agents ni le relais.
-- Python seul, rien à installer. Port 11600, réseau local seulement.
+L'Atelier ne lance aucun agent lui-même et ne poste jamais sur Discord au nom du fondateur. Le redémarrer ne dérange personne.
 
-## Ce qu'il y a dedans
+## Ce qu'il y a dans le dépôt
 
-- `atelier.py` : le serveur. `atelier.html` : la page.
-- `atelier.json` : les réglages (port, liens, durée de validité d'un appareil, durée max d'une carte). Mets tes adresses.
-- `installer-atelier.ps1` : l'installe, ouvre le port au réseau local seulement, et la lance seule à l'ouverture de session.
-- `LISEZMOI.md` : le détail de chaque vue.
+```
+basalte-atelier/
+├── atelier/
+│   ├── atelier.py            le serveur : lecture des bases, missions, validations, parole directe
+│   ├── basalte.html          la nouvelle interface (salons, colonnade, Ctrl+K)
+│   ├── atelier.html          l'ancienne interface, sur /ancien
+│   ├── salons.py             le miroir en lecture du serveur Discord
+│   ├── atelier.json          réglages (liens, adresses)
+│   └── installer-atelier.ps1 tâche planifiée + pare-feu (réseau local seulement)
+├── docs/                     la documentation
+└── assets/                   les images du README
+```
 
-## Pour l'essayer
+## Démarrage rapide
 
-Il faut la Ruche ([basalte-lab](https://github.com/sfrayan/basalte-lab)) et Hermes. Lance `installer-atelier.ps1` sur le PC de l'IA, puis ouvre `http://ADRESSE-DU-PC:11600/`. Le code est celui de la page du cluster ([basalte-cluster](https://github.com/sfrayan/basalte-cluster)).
+```powershell
+# sur le PC de l'IA, à côté de Hermes
+cd atelier
+python atelier.py etat        # vérifie qu'il trouve Hermes et le contrôleur
+.\installer-atelier.ps1      # démarrage automatique + port 11600
+```
 
-## Pièges connus
+Puis ouvre `http://ADRESSE-DU-PC:11600/` depuis le portable.
 
-- Ne teste pas les validations avec une carte bloquée deux fois : Hermes la met en tri, et son tri automatique la réécrit et la confie à Nestor dans la minute.
-- Si Hermes ne lance plus aucune carte (« control-pipe timed out ») après un plantage pendant la fusion, il faut tuer le `ggml-rpc-server` resté en mémoire, puis relancer la passerelle de Hermes au calme.
+## Documentation
 
-Les adresses dans les fichiers sont des exemples : `192.168.1.10` = le PC de l'IA (PC-NVIDIA), `192.168.1.20` = le second PC (PC-AMD). Remplace-les par les tiennes.
+| Page | Contenu |
+|---|---|
+| [Installation](docs/installation.md) | Ce qu'il faut, les étapes, vérifier |
+| [L'interface](docs/interface.md) | Les colonnes, la colonnade, parler aux agents, les salons |
+| [Les validations](docs/validations.md) | Comment une action sensible attend ton accord |
+| [Guide des vues](docs/guide-des-vues.md) | Le guide détaillé de toutes les vues |
+| [Dépannage](docs/depannage.md) | Code refusé, lecture seule, salons vides |
+
+## Limites
+
+- Il doit tourner sur le même PC que Hermes (il lit ses bases).
+- La parole directe demande le serveur API de Hermes (`API_SERVER_KEY`).
+- Le relais ne sait pas encore quel agent a envoyé chaque demande d'IA.
+
+> Les adresses dans les fichiers sont des exemples : `192.168.1.10` = le PC de l'IA (PC-NVIDIA), `192.168.1.20` = le second PC (PC-AMD). Aucun token, code, identifiant Discord ni donnée personnelle n'est dans ce dépôt.
 
 ## Les autres parties de Basalte
 
-| Dépôt | Ce que c'est |
-|---|---|
-| [basalte](https://github.com/sfrayan/basalte) | La carte de tout le projet : schéma, historique, par où commencer |
-| [basalte-lab](https://github.com/sfrayan/basalte-lab) | La Ruche : 9 agents Hermes, chacun son bot Discord |
-| [basalte-salle](https://github.com/sfrayan/basalte-salle) | La Salle : réunions vocales avec les agents sur Discord |
-| [basalte-cluster](https://github.com/sfrayan/basalte-cluster) | Le contrôleur d'IA : relais, page de contrôle, secours, mode jeu, fusion des 2 cartes |
-| [basalte-atelier](https://github.com/sfrayan/basalte-atelier) | L'Atelier : le poste de travail pour suivre et piloter les agents |
-| [basalte-outils](https://github.com/sfrayan/basalte-outils) | Les outils autour : accès à distance, installation, sauvegarde, déploiement |
-| [jobhunter](https://github.com/sfrayan/jobhunter) | Job Hunter : l'appli de recherche d'emploi, projet à part |
+| | Dépôt | Ce que c'est |
+|---|---|---|
+| 🗺️ | [basalte](https://github.com/sfrayan/basalte) | La carte du projet : architecture, matériel, historique |
+| 🐝 | [basalte-lab](https://github.com/sfrayan/basalte-lab) | La Ruche : 9 agents Hermes sur Discord |
+| 🎙️ | [basalte-salle](https://github.com/sfrayan/basalte-salle) | Les réunions vocales avec les agents |
+| ⚡ | [basalte-cluster](https://github.com/sfrayan/basalte-cluster) | Le contrôleur d'IA à deux PC |
+| 🛠️ | [basalte-atelier](https://github.com/sfrayan/basalte-atelier) | Le poste de travail pour suivre et piloter les agents |
+| 🧰 | [basalte-outils](https://github.com/sfrayan/basalte-outils) | Installation, accès, sauvegarde, déploiement |
+| 💼 | [jobhunter](https://github.com/sfrayan/jobhunter) | Job Hunter, l'appli de recherche d'emploi (projet à part) |
 
 ## Licence
 
-MIT
+[MIT](LICENSE)

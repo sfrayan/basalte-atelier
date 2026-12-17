@@ -35,6 +35,9 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from salons import Salons  # noqa: E402
+
 DOSSIER = Path(__file__).resolve().parent
 FICHIER_REGLAGES = Path(os.environ.get("ATELIER_REGLAGES") or DOSSIER / "atelier.json")
 CREATE_NO_WINDOW = 0x08000000
@@ -207,7 +210,8 @@ class Hermes:
         agents = e.get("agents") or [{"profil": "default", "nom": "Nestor", "titre": "Chef de projet"}]
         return {"agents": [{"profil": a["profil"], "nom": a.get("nom", a["profil"]), "titre": a.get("titre", ""),
                             "groupe": a.get("groupe", ""), "accent": a.get("accent", "#8b9bb4"),
-                            "casquettes": a.get("casquettes", [])} for a in agents]}
+                            "casquettes": a.get("casquettes", []), "pseudo": a.get("pseudo", ""),
+                            "salon": a.get("salon", "")} for a in agents]}
 
     def agent(self, profil: str | None) -> dict:
         for a in self.equipe["agents"]:
@@ -256,6 +260,8 @@ class Atelier:
         self.base = Base(DOSSIER / "atelier.db")
         self.hermes = Hermes(conf)
         self.signal = threading.Condition()
+        self.direct: dict[str, object] = {}      # état poussé tel quel aux pages (équipe, machines, salons)
+        self.direct_ver: dict[str, int] = {}
         self.dernier_id = 0
         self.taches: dict[str, dict] = {}          # cartes du kanban (instantané)
         self.liens: list[tuple[str, str]] = []      # parent -> enfant
@@ -270,23 +276,35 @@ class Atelier:
         self.vu_a = 0.0
         r = self.base.un("SELECT max(id) AS m FROM evenements")
         self.dernier_id = (r or {}).get("m") or 0
+        self.salons = Salons(self)
 
     # ------------------------------------------------------------ boucles
     def demarrer(self) -> None:
         threading.Thread(target=self._boucle, daemon=True, name="collecte").start()
         threading.Thread(target=self._boucle_cluster, daemon=True, name="cluster").start()
+        self.salons.demarrer()
+
+    def pousser(self, nom: str, donnees) -> None:
+        """Envoie un état aux pages ouvertes s'il a changé (sans rien écrire en base)."""
+        if self.direct.get(nom) == donnees:
+            return
+        self.direct[nom] = donnees
+        self.direct_ver[nom] = self.direct_ver.get(nom, 0) + 1
+        with self.signal:
+            self.signal.notify_all()
 
     def _boucle(self) -> None:
         while True:
             try:
                 self.collecter()
+                self.pousser("equipe", self.statut_agents())
                 self.erreur_collecte = None
             except Exception as err:  # on continue toujours
                 self.erreur_collecte = f"{type(err).__name__}: {err}"
                 print("collecte :", self.erreur_collecte, flush=True)
                 traceback.print_exc()
             self.vu_a = maintenant()
-            time.sleep(2)
+            time.sleep(1)
 
     def _boucle_cluster(self) -> None:
         while True:
@@ -297,7 +315,10 @@ class Atelier:
             except Exception as err:
                 self.cluster = {"erreur": f"contrôleur du cluster injoignable ({type(err).__name__})"}
                 self.machine_actuelle = "inconnu (contrôleur injoignable)"
-            time.sleep(8)
+            srv = {k: {"en_ligne": s.get("en_ligne"), "nom": s.get("nom"), "charge_gpu": (s.get("machine") or {}).get("charge_gpu")}
+                   for k, s in (self.cluster.get("serveurs") or {}).items()}
+            self.pousser("machines", {"serveurs": srv, "machine": self.machine_actuelle})
+            time.sleep(2)
 
     @staticmethod
     def decrire_machine(c: dict) -> str:
@@ -1142,7 +1163,7 @@ def fabriquer(atelier: Atelier):
     echecs = {"n": 0, "bloque_jusqua": 0.0}
 
     class G(http.server.BaseHTTPRequestHandler):
-        server_version = "BasalteAtelier/1"
+        server_version = "AtelierBasalte/1"
         protocol_version = "HTTP/1.1"
 
         def log_message(self, *a):
@@ -1220,8 +1241,9 @@ def fabriquer(atelier: Atelier):
             u = urllib.parse.urlsplit(self.path)
             chemin, q = u.path, {k: v[-1] for k, v in urllib.parse.parse_qs(u.query).items()}
             try:
-                if chemin in ("/", "/atelier") and self.command in ("GET", "HEAD"):
-                    return self.envoyer(200, (DOSSIER / "atelier.html").read_bytes(), "text/html; charset=utf-8",
+                if chemin in ("/", "/atelier", "/ancien") and self.command in ("GET", "HEAD"):
+                    page = "atelier.html" if chemin == "/ancien" else "basalte.html"
+                    return self.envoyer(200, (DOSSIER / page).read_bytes(), "text/html; charset=utf-8",
                                         {"Content-Security-Policy": "default-src 'self'; img-src 'self' data:; "
                                                                     "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; "
                                                                     "connect-src 'self'; frame-ancestors 'none'"})
@@ -1275,6 +1297,8 @@ def fabriquer(atelier: Atelier):
             morceaux = chemin.strip("/").split("/")
             if chemin == "/api/flux":
                 return self.flux(q)
+            if morceaux[:2] == ["api", "salons"]:
+                return a.salons.api(self, morceaux, q, P)
             if chemin == "/api/etat":
                 return self.json(200, {"collecte": a.erreur_collecte or "ok", "vu_a": a.vu_a, "machine": a.machine_actuelle,
                                        "dernier_evenement": a.dernier_id, "liens": conf.get("liens", []),
@@ -1385,10 +1409,12 @@ def fabriquer(atelier: Atelier):
                 if q.get("avant"):
                     cond.append("id<?")
                     args.append(int(q["avant"]))
+                if q.get("type") != "salon":
+                    cond.append("type!='salon'")   # les messages des salons ont leur propre vue
                 if q.get("importants") == "1":
-                    cond.append("type NOT IN ('resultat','reflexion','outil','message','consigne','fil_principal')")
+                    cond.append("type NOT IN ('resultat','reflexion','outil','message','consigne','fil_principal','salon')")
                 elif q.get("importants") == "conv":   # fil principal : paroles et outils, sans réflexion ni sorties brutes
-                    cond.append("type NOT IN ('resultat','reflexion','consigne','fil_principal')")
+                    cond.append("type NOT IN ('resultat','reflexion','consigne','fil_principal','salon')")
                 sql = "SELECT * FROM evenements" + (" WHERE " + " AND ".join(cond) if cond else "") + \
                       f" ORDER BY id DESC LIMIT {min(int(q.get('limite', 200)), 1000)}"
                 return self.json(200, a.base.lire(sql, tuple(args))[::-1])
@@ -1434,7 +1460,12 @@ def fabriquer(atelier: Atelier):
             self.close_connection = True
             try:
                 self.wfile.write(b"retry: 3000\n\n")
+                vers: dict[str, int] = {}
                 while True:
+                    for nom, v in list(atelier.direct_ver.items()):
+                        if vers.get(nom) != v:
+                            vers[nom] = v
+                            self.wfile.write(f"event: {nom}\ndata: {json.dumps(atelier.direct.get(nom), ensure_ascii=False)}\n\n".encode())
                     lignes = atelier.base.lire("SELECT * FROM evenements WHERE id>? ORDER BY id LIMIT 300", (depuis,))
                     for e in lignes:
                         depuis = e["id"]

@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier Basalte</title>
+<style>
+/* Atelier Basalte : la roche volcanique en colonnes. Fond de basalte, texte couleur lichen,
+   olivine (le cristal vert du basalte) pour ce qui travaille, magma pour ce qui t'attend. */
+:root{
+  --roche:#15181a;--coulee:#1b1f22;--strate:#22282c;--strate2:#2a3136;--fissure:#343c42;
+  --cendre:#879196;--brume:#b5bcbf;--lichen:#e6e3da;
+  --olivine:#a3c26e;--olivine-f:#2f3b22;--magma:#ef8547;--magma-f:#3d2416;--gel:#86b4c6;--gel-f:#1d2c33;
+  --titre:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --corps:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --code:"Cascadia Code","Cascadia Mono",Consolas,monospace;
+  --hex:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--roche);color:var(--lichen);font:14.5px/1.55 var(--corps);-webkit-font-smoothing:antialiased}
+a{color:var(--gel);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;color:var(--lichen);background:var(--strate2);border:1px solid var(--fissure);border-radius:7px;padding:6px 12px;cursor:pointer;transition:background .12s,border-color .12s}
+button:hover{background:var(--fissure)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--olivine);outline-offset:2px}
+button.plein{background:var(--olivine);border-color:var(--olivine);color:#141a0d;font-weight:600}
+button.plein:hover{background:#b4d17f}
+button.alerte{background:none;border-color:#6a3a22;color:#ffb48a}
+button.alerte:hover{background:var(--magma-f)}
+button.nu{background:none;border-color:transparent;color:var(--cendre);padding:5px 8px}
+button.nu:hover{color:var(--lichen);background:var(--strate2)}
+button:disabled{opacity:.45;cursor:default}
+input,textarea,select{font:inherit;color:var(--lichen);background:var(--roche);border:1px solid var(--fissure);border-radius:7px;padding:7px 10px}
+textarea{resize:none}
+::placeholder{color:#626c71}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--strate2);border-radius:5px;border:2px solid var(--roche)}::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- ossature : rail | liste | principal | équipe */
+.app{display:grid;grid-template-columns:68px 262px minmax(0,1fr) 300px;height:100vh}
+.rail{background:var(--roche);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:6px;border-right:1px solid #101314}
+.rail .marque{width:44px;height:44px;margin-bottom:10px}
+.rail a.r{position:relative;width:46px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--cendre);clip-path:var(--hex);background:var(--coulee);transition:background .15s,color .15s}
+.rail a.r:hover{background:var(--strate2);color:var(--lichen);text-decoration:none}
+.rail a.r.actif{background:var(--olivine);color:#141a0d}
+.rail a.r svg{width:20px;height:20px}
+.rail .compte{position:absolute;right:-2px;top:-2px}
+.rail .bas{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+.mini{width:40px;font-size:9.5px;color:var(--cendre);text-align:center;line-height:1.2}
+.mini .barre{height:26px;width:10px;margin:2px auto;background:var(--strate);border-radius:2px;position:relative;overflow:hidden}
+.mini .barre i{position:absolute;left:0;right:0;bottom:0;background:var(--olivine);transition:height .6s}
+.mini .barre.eteint i{background:var(--fissure)}
+.direct{width:9px;height:9px;border-radius:50%;background:var(--fissure)}
+.direct.ok{background:var(--olivine);box-shadow:0 0 0 3px var(--olivine-f)}
+.direct.ko{background:var(--magma)}
+.pastille{display:inline-flex;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--magma);color:#1b0f08;font:600 11px/18px var(--corps);justify-content:center;border:2px solid var(--roche)}
+
+.liste{background:var(--coulee);display:flex;flex-direction:column;min-height:0;border-right:1px solid #111415}
+.liste .tete{height:56px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #111415;flex:none}
+.liste .tete h1{font:600 16px/1 var(--titre);letter-spacing:.2px;margin:0;font-stretch:semi-condensed}
+.liste .defile{flex:1;overflow-y:auto;padding:8px 8px 16px}
+.groupe.pli{background:none;border:none;width:calc(100% - 16px);text-align:left;padding:0;cursor:pointer}.groupe.pli:hover{color:var(--lichen)}
+.notes{margin:6px 24px 6px 72px;color:var(--cendre);font-size:12.5px}
+.notes summary{cursor:pointer;list-style:none;padding:2px 0}.notes summary::-webkit-details-marker{display:none}
+.notes summary:before{content:"▸ "}.notes[open] summary:before{content:"▾ "}
+.note{padding:3px 0 3px 12px;border-left:2px solid var(--fissure);overflow-wrap:anywhere}.note .h{font:11px var(--code);margin-right:8px}
+.repos{display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 8px}.repos a{opacity:.55;display:block}.repos a:hover{opacity:1}
+.groupe{margin:14px 8px 4px;font:600 12px/1.2 var(--titre);color:var(--cendre);letter-spacing:.3px;display:flex;justify-content:space-between;align-items:center}
+.item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;color:var(--brume);cursor:pointer;min-width:0;text-decoration:none}
+.item:hover{background:var(--strate);color:var(--lichen);text-decoration:none}
+.item.actif{background:var(--strate2);color:var(--lichen)}
+.item .ic{width:18px;flex:none;color:var(--cendre);text-align:center;font-family:var(--titre)}
+.item .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .s{font-size:11.5px;color:var(--cendre)}
+.item.nonlu .n{color:var(--lichen);font-weight:600}
+.item .pt{width:7px;height:7px;border-radius:50%;background:var(--lichen);flex:none}
+.item.sous{padding-left:26px;font-size:13.5px}
+.chercher{margin:10px 8px 2px;width:calc(100% - 16px)}
+
+.principal{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--strate)}
+.principal .tete{height:56px;flex:none;padding:0 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #191d20;background:var(--strate)}
+.principal .tete h2{font:600 17px/1 var(--titre);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-stretch:semi-condensed}
+.principal .tete .sujet{color:var(--cendre);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;padding-left:12px;border-left:1px solid var(--fissure)}
+.principal .tete .actions{display:flex;gap:6px;align-items:center;margin-left:auto}
+.zone{flex:1;overflow-y:auto;min-height:0}
+.page{padding:22px 28px 40px;max-width:1180px}
+.page h1{font:600 22px/1.2 var(--titre);margin:0 0 6px;font-stretch:semi-condensed}
+.page .intro{color:var(--cendre);margin:0 0 18px;max-width:70ch}
+.page h3{font:600 15px/1.3 var(--titre);margin:22px 0 8px;color:var(--brume)}
+
+.equipe{background:var(--coulee);border-left:1px solid #111415;display:flex;flex-direction:column;min-height:0}
+.equipe .defile{flex:1;overflow-y:auto;padding:4px 10px 16px}
+
+/* ---------- la colonnade : une colonne de basalte par agent, sa hauteur suit son activité */
+.colonnade{padding:16px 14px 6px;border-bottom:1px solid #111415}
+.colonnade svg{width:100%;height:auto;display:block;overflow:visible}
+.colonnade .lg{display:flex;white-space:nowrap;justify-content:space-between;font-size:11.5px;color:var(--cendre);margin-top:6px}
+.col{cursor:pointer}
+.col rect.corps-col,.col polygon.tete-col{transition:all .7s cubic-bezier(.3,.7,.2,1)}
+.col:hover .tete-col{filter:brightness(1.25)}
+@media (prefers-reduced-motion:reduce){.col rect.corps-col,.col polygon.tete-col,.mini .barre i{transition:none}}
+
+/* ---------- avatars hexagonaux */
+.hx{position:relative;flex:none;display:inline-block;vertical-align:middle;width:38px;height:38px}
+.hx .bord{position:absolute;inset:0;clip-path:var(--hex);background:var(--fissure)}
+.hx img,.hx .ini{position:absolute;inset:2px;clip-path:var(--hex);width:calc(100% - 4px);height:calc(100% - 4px);object-fit:cover;background:var(--strate2);display:flex;align-items:center;justify-content:center;font:600 14px var(--titre);color:var(--brume)}
+.hx.actif .bord{background:var(--olivine)}
+.hx.attend .bord{background:var(--gel)}
+.hx.bloque .bord{background:var(--magma)}
+.hx.p{width:30px;height:30px}.hx.g{width:56px;height:56px}.hx.tg{width:76px;height:76px}
+
+.membre{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:8px;cursor:pointer}
+.membre:hover{background:var(--strate)}
+.membre .n{font-weight:600;font-size:14px;display:flex;gap:6px;align-items:baseline}
+.membre .n small{font-weight:400;color:var(--cendre);font-size:11.5px}
+.membre .d{font-size:12.5px;color:var(--cendre);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.membre .d b{font-weight:500;color:var(--brume)}
+.membre.libre{opacity:.62}
+.membre.libre:hover{opacity:1}
+
+/* ---------- messages (salons, messages directs, missions) */
+.fil{padding:14px 0 10px}
+.msg{display:grid;grid-template-columns:72px minmax(0,1fr);padding:2px 24px 2px 0;position:relative}
+.msg:hover{background:#20262a}
+.msg.tete-grp{margin-top:20px}
+.msg .gauche{display:flex;justify-content:center;padding-top:3px}
+.msg .heure-c{font-size:10.5px;color:transparent;padding-top:5px;text-align:center}
+.msg:hover .heure-c{color:var(--cendre)}
+.msg .qui{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.msg .qui b{font:600 15px/1.3 var(--titre);font-stretch:semi-condensed}
+.msg .qui .t{font-size:11.5px;color:var(--cendre)}
+.msg .qui .src{font-size:11px;color:var(--cendre);border:1px solid var(--fissure);border-radius:4px;padding:0 5px}
+.texte{overflow-wrap:anywhere;max-width:72ch;line-height:1.6}
+.texte p{margin:0 0 6px}.texte p:last-child{margin:0}
+.texte code{font:12.5px var(--code);background:var(--roche);padding:1px 5px;border-radius:4px}
+.texte pre{font:12.5px/1.5 var(--code);background:var(--roche);border:1px solid var(--fissure);border-radius:7px;padding:9px 11px;overflow-x:auto;white-space:pre-wrap;max-height:420px;overflow-y:auto}
+.texte .mention{color:#d9efb5;background:var(--olivine-f);border-radius:4px;padding:0 3px}
+.msg.cible .texte{border-left:3px solid var(--magma);padding-left:10px}
+.pieces{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.pieces span{font-size:12px;border:1px solid var(--fissure);border-radius:6px;padding:2px 8px;color:var(--brume)}
+.outils{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.puce{font:12px var(--code);border-radius:6px;padding:2px 8px;background:var(--roche);border:1px solid var(--fissure);color:var(--brume);display:inline-flex;gap:6px;align-items:center}
+.puce.en_cours{border-color:var(--olivine);color:#cfe6a8}
+.puce.erreur{border-color:#6a3a22;color:#ffb48a}
+.travaille{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12.5px;color:var(--olivine)}
+.pouls{width:8px;height:8px;border-radius:50%;background:var(--olivine);animation:pouls 1.4s ease-in-out infinite}
+@keyframes pouls{50%{opacity:.25;transform:scale(.7)}}
+@media (prefers-reduced-motion:reduce){.pouls{animation:none}}
+.jour-sep{display:flex;align-items:center;gap:12px;margin:18px 24px 4px 72px;color:var(--cendre);font-size:12px}
+.jour-sep:before,.jour-sep:after{content:"";flex:1;height:1px;background:var(--fissure)}
+.systeme{margin:10px 24px 10px 72px;color:var(--cendre);font-size:12.5px}
+.vide{padding:60px 40px;color:var(--cendre);max-width:60ch}
+.vide h2{font:600 22px var(--titre);color:var(--lichen);margin:0 0 8px}
+
+/* étapes de travail d'une mission */
+.etapes{margin:4px 24px 6px 72px;border-left:2px solid var(--fissure);padding-left:12px}
+.etapes summary{cursor:pointer;color:var(--cendre);font-size:12.5px;list-style:none;padding:3px 0}
+.etapes summary::-webkit-details-marker{display:none}
+.etapes summary:before{content:"▸ "}.etapes[open] summary:before{content:"▾ "}
+.ev{font-size:13px;color:var(--brume);padding:3px 0;display:flex;gap:10px;align-items:baseline}
+.ev .h{color:var(--cendre);font:11px var(--code);flex:none}
+.ev .r{color:var(--brume)}
+.ev.delegation .r,.ev.demarrage .r{color:#cfe6a8}.ev.terminee .r{color:var(--olivine)}
+.ev.echec .r,.ev.bloquee .r{color:var(--magma)}.ev.controle .r{color:var(--gel)}
+.ev.message .parole p{margin:.15em 0}
+
+/* saisie */
+.saisie{flex:none;padding:0 20px 18px;position:relative}
+.saisie .boite{display:flex;gap:8px;align-items:flex-end;background:var(--strate2);border:1px solid var(--fissure);border-radius:12px;padding:8px 8px 8px 14px}
+.saisie .boite:focus-within{border-color:#4c565c}
+.saisie textarea{flex:1;border:none;background:none;padding:6px 0;max-height:240px;min-height:24px;line-height:1.5}
+.saisie textarea:focus{outline:none}
+.saisie .aide{font-size:12px;color:var(--cendre);margin:6px 4px 0}
+.saisie .aide b{color:var(--brume);font-weight:600}
+.suggest{position:absolute;bottom:100%;left:20px;background:var(--coulee);border:1px solid var(--fissure);border-radius:10px;padding:6px;min-width:260px;box-shadow:0 12px 30px rgba(0,0,0,.45);z-index:20}
+.suggest .membre{padding:5px 8px}.suggest .membre.sel{background:var(--strate2)}
+
+/* fenêtres, notifications, palette */
+.voile{position:fixed;inset:0;background:rgba(8,10,11,.66);display:flex;align-items:flex-start;justify-content:center;padding-top:14vh;z-index:50}
+.fenetre{background:var(--coulee);border:1px solid var(--fissure);border-radius:14px;padding:20px;width:min(480px,92vw);box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.fenetre h3{margin:0 0 8px;font:600 18px var(--titre)}
+.fenetre p{color:var(--brume)}
+.ligne{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.palette{width:min(620px,94vw);padding:0;overflow:hidden}
+.palette input{width:100%;border:none;border-bottom:1px solid var(--fissure);border-radius:0;padding:16px 18px;font-size:16px;background:var(--coulee)}
+.palette input:focus{outline:none}
+.palette .res{max-height:52vh;overflow-y:auto;padding:6px}
+.palette .item.sel{background:var(--strate2);color:var(--lichen)}
+.notifs{position:fixed;left:76px;bottom:16px;width:380px;max-height:72vh;overflow-y:auto;background:var(--coulee);border:1px solid var(--fissure);border-radius:12px;z-index:40;padding:8px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.notif{padding:9px 10px;border-radius:8px;cursor:pointer}.notif:hover{background:var(--strate)}
+.notif.nonlue{box-shadow:inset 3px 0 0 var(--magma)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--strate2);border:1px solid var(--fissure);padding:10px 16px;border-radius:10px;z-index:60;max-width:80vw;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+
+/* éléments des pages */
+.etat{font-size:11.5px;padding:2px 8px;border-radius:10px;background:var(--strate2);color:var(--brume);white-space:nowrap}
+.etat.en_cours,.etat.running{background:var(--olivine-f);color:#cfe6a8}
+.etat.attente,.etat.blocked,.etat.erreur,.etat.triage,.etat.echec{background:var(--magma-f);color:#ffb48a}
+.etat.pause,.etat.ready,.etat.todo{background:var(--gel-f);color:#bfe0ec}
+.etat.terminee,.etat.done{background:#25301c;color:var(--olivine)}
+.etat.annulee,.etat.archived{color:var(--cendre)}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.bloc{background:var(--coulee);border:1px solid #2b3236;border-radius:12px;padding:14px}
+.bloc.cliquable{cursor:pointer}.bloc.cliquable:hover{border-color:var(--fissure);background:#1e2326}
+.bloc h4{margin:0;font:600 15px var(--titre)}
+.petit{font-size:12.5px;color:var(--cendre)}
+.clair{color:var(--brume)}
+.mono{font-family:var(--code);font-size:12px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid #2b3236;vertical-align:top;font-size:13.5px}
+th{color:var(--cendre);font-weight:600;font-size:12px}
+tr.clic{cursor:pointer}tr.clic:hover td{background:var(--coulee)}
+.outil{border:1px solid var(--fissure);border-radius:9px;margin:8px 0;background:var(--roche)}
+.outil>summary{padding:7px 11px;cursor:pointer;display:flex;gap:8px;align-items:center;list-style:none;font-size:13px}
+.outil>summary::-webkit-details-marker{display:none}
+.outil .nomo{font-family:var(--code);color:#cfe6a8}
+.outil .contenu{padding:0 11px 11px}
+.outil.erreur{border-color:#6a3a22}
+pre.bloc-code{font:12px/1.5 var(--code);background:var(--roche);border:1px solid var(--fissure);border-radius:7px;padding:9px 11px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow-y:auto;margin:6px 0}
+.repli{border:1px dashed var(--fissure);border-radius:9px;margin:8px 0;color:var(--brume)}
+.repli>summary{padding:7px 11px;cursor:pointer;font-size:12.5px}
+.repli pre{margin:0 11px 11px}
+.bandeau{background:var(--magma-f);border:1px solid #6a3a22;border-radius:10px;padding:11px 14px;margin-bottom:14px}
+.bandeau.calme{background:var(--gel-f);border-color:#2f4a55}
+.jauge{height:6px;background:var(--roche);border-radius:3px;overflow:hidden;margin:4px 0 9px}
+.jauge i{display:block;height:100%;background:var(--olivine)}
+svg text{font-family:var(--corps)}
+.noeud{cursor:pointer}
+.carte-agent{display:flex;gap:14px;align-items:center}
+.vocal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin:8px 0 18px}
+.siege{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:12px;background:var(--coulee);border:1px solid #2b3236}
+.siege .n{font:600 14px var(--titre)}
+.forum{display:grid;gap:10px}
+
+@media (max-width:1280px){.app{grid-template-columns:68px 240px minmax(0,1fr)}.equipe{display:none}}
+@media (max-width:820px){.app{grid-template-columns:60px minmax(0,1fr)}.liste{display:none}.app.liste-ouverte{grid-template-columns:60px 1fr}.app.liste-ouverte .liste{display:flex}.app.liste-ouverte .principal{display:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <nav class="rail" aria-label="Sections">
+    <svg class="marque" viewBox="0 0 44 44" aria-label="Basalte"><g fill="#a3c26e">
+      <polygon points="6,30 12,27 18,30 18,42 12,44 6,42" opacity=".55"/><polygon points="15,22 21,19 27,22 27,42 21,44 15,42" opacity=".8"/>
+      <polygon points="24,14 30,11 36,14 36,42 30,44 24,42"/></g></svg>
+    <a class="r" href="#/salon" data-sec="salons" title="Salons (Ctrl+K pour chercher)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14M10 3 8 21M16 3l-2 18"/></svg><span class="compte" id="cSalons"></span></a>
+    <a class="r" href="#/missions" data-sec="missions" title="Missions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5l8-2 8 2v14l-8 2-8-2zM12 3v18"/></svg><span class="compte" id="cMissions"></span></a>
+    <a class="r" href="#/equipe" data-sec="equipe" title="L'équipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 15c1.8.6 2.8 2.2 3 5"/></svg></a>
+    <a class="r" href="#/suivi" data-sec="suivi" title="Suivi : activité, tâches, validations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="compte" id="cSuivi"></span></a>
+    <a class="r" href="#/cluster" data-sec="cluster" title="Les machines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg></a>
+    <div class="bas">
+      <div class="mini" title="Carte graphique de PC-NVIDIA"><div class="barre" id="bN"><i style="height:0"></i></div>NVIDIA</div>
+      <div class="mini" title="Carte graphique de PC-AMD"><div class="barre" id="bA"><i style="height:0"></i></div>AMD</div>
+      <a class="r" href="#" id="btnNotifs" title="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg><span class="compte" id="cNotifs"></span></a>
+      <span class="direct" id="direct" title="Connexion en direct"></span>
+    </div>
+  </nav>
+  <aside class="liste" id="liste"><div class="tete"><h1 id="titreListe">Salons</h1></div><div class="defile" id="contenuListe"></div></aside>
+  <main class="principal" id="principal"></main>
+  <aside class="equipe" id="equipe"><div class="colonnade" id="colonnade"></div><div class="defile" id="membres"></div></aside>
+</div>
+<div id="calque"></div>
+<script>
+"use strict";
+// ================================================================== outils
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const heure = ts => ts ? new Date(ts * 1000).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"}) : "";
+const heureS = ts => ts ? new Date(ts * 1000).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit", second:"2-digit"}) : "";
+const jour = ts => ts ? new Date(ts * 1000).toLocaleString("fr-FR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) : "";
+const dateLongue = ts => { const d = new Date(ts * 1000), auj = new Date(); const hier = new Date(Date.now() - 864e5);
+  if (d.toDateString() === auj.toDateString()) return "Aujourd'hui"; if (d.toDateString() === hier.toDateString()) return "Hier";
+  return d.toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"}); };
+const duree = s => { if (s == null || isNaN(s)) return ""; s = Math.max(0, Math.round(s)); if (s < 60) return s + " s"; if (s < 3600) return Math.floor(s/60) + " min " + (s%60 ? (s%60) + " s" : ""); return Math.floor(s/3600) + " h " + Math.floor((s%3600)/60) + " min"; };
+const MOTS = {en_cours:"en cours", attente:"attend ta réponse", pause:"en pause", erreur:"en erreur", terminee:"terminée", annulee:"annulée",
+  running:"en cours", ready:"prête", todo:"en attente", blocked:"bloquée", done:"finie", archived:"archivée", triage:"mise de côté", review:"en relecture", scheduled:"programmée"};
+const STATUTS = {libre:"Libre", demarre:"Démarre", planifie:"Prépare son plan", reflechit:"Attend le modèle", outil:"Utilise un outil",
+  cherche:"Cherche", delegue:"Délègue", relit:"Vérifie", attend:"Attend une autre carte", en_file:"En file", bloque:"T'attend", discute:"Parle sur Discord", travaille:"Travaille"};
+const ACTIFS = new Set(["demarre","planifie","outil","cherche","delegue","relit","travaille","discute"]);
+const famille = st => st === "bloque" ? "bloque" : ACTIFS.has(st) ? "actif" : ["reflechit","attend","en_file"].includes(st) ? "attend" : "libre";
+const HAUTEUR = {libre:.18, en_file:.36, attend:.42, reflechit:.62, demarre:.6, planifie:.72, discute:.7, travaille:.82, relit:.82, delegue:.86, cherche:.92, outil:1, bloque:.55};
+
+function md(texte) {
+  let t = h(texte || "");
+  const blocs = [];
+  t = t.replace(/```[a-z]*\n?([\s\S]*?)```/g, (_, c) => { blocs.push(c); return `\u0000${blocs.length - 1}\u0000`; });
+  t = t.replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])\*([^*\n]+)\*/g, "$1<i>$2</i>");
+  t = t.replace(/(^|\s)@([\wÀ-ÿ'-]{2,})/g, '$1<span class="mention">@$2</span>');
+  t = t.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]])/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+  t = t.split(/\n{2,}/).map(p => "<p>" + p.replace(/\n/g, "<br>") + "</p>").join("");
+  return t.replace(/\u0000(\d+)\u0000/g, (_, i) => `<pre>${blocs[i]}</pre>`);
+}
+function toast(msg, ms = 3500) { const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = msg; document.body.append(d); setTimeout(() => d.remove(), ms); }
+async function api(chemin, corps) {
+  const opt = corps === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json", "X-Atelier": "1"}, body: JSON.stringify(corps)};
+  const r = await fetch(chemin, opt);
+  let d = {};
+  try { d = await r.json(); } catch (e) {}
+  if (r.status === 401 && d.connexion) { demanderConnexion(); throw new Error("code demandé"); }
+  if (!r.ok) throw new Error(d.erreur || ("erreur " + r.status));
+  return d;
+}
+function fenetre(html, cls = "") {
+  const v = document.createElement("div"); v.className = "voile";
+  v.innerHTML = `<div class="fenetre ${cls}" role="dialog" aria-modal="true">${html}</div>`;
+  v.addEventListener("click", e => { if (e.target === v) v.remove(); });
+  v.addEventListener("keydown", e => { if (e.key === "Escape") v.remove(); });
+  document.body.append(v); return v;
+}
+function demanderCode(titre, texte) {
+  return new Promise(res => {
+    const v = fenetre(`<h3>${h(titre)}</h3><p class="petit">${h(texte)}</p>
+      <input type="password" id="pinx" inputmode="numeric" autocomplete="off" placeholder="Code" style="width:100%">
+      <div class="ligne" style="justify-content:flex-end;margin-top:14px"><button class="nu" id="nonx">Annuler</button><button class="plein" id="ouix">Confirmer</button></div>`);
+    const fin = val => { v.remove(); res(val); };
+    $("#nonx", v).onclick = () => fin(null); $("#ouix", v).onclick = () => fin($("#pinx", v).value);
+    $("#pinx", v).onkeydown = e => { if (e.key === "Enter") fin($("#pinx", v).value); };
+    $("#pinx", v).focus();
+  });
+}
+function confirmer(titre, texte, bouton = "Confirmer", danger = true) {
+  return new Promise(res => {
+    const v = fenetre(`<h3>${h(titre)}</h3><p>${h(texte)}</p><div class="ligne" style="justify-content:flex-end;margin-top:14px">
+      <button class="nu" id="nonx">Garder</button><button class="${danger ? "alerte" : "plein"}" id="ouix">${h(bouton)}</button></div>`);
+    $("#nonx", v).onclick = () => { v.remove(); res(false); };
+    $("#ouix", v).onclick = () => { v.remove(); res(true); };
+    $("#ouix", v).focus();
+  });
+}
+function ecrireFenetre(titre, texte, bouton = "Envoyer") {
+  return new Promise(res => {
+    const v = fenetre(`<h3>${h(titre)}</h3>${texte ? `<p class="petit">${h(texte)}</p>` : ""}<textarea id="rep" style="width:100%;min-height:100px;resize:vertical"></textarea>
+      <div class="ligne" style="justify-content:flex-end;margin-top:12px"><button class="nu" id="nonx">Annuler</button><button class="plein" id="ouix">${h(bouton)}</button></div>`);
+    $("#nonx", v).onclick = () => { v.remove(); res(null); };
+    $("#ouix", v).onclick = () => { const t = $("#rep", v).value; v.remove(); res(t); };
+    $("#rep", v).focus();
+  });
+}
+let connexionOuverte = false;
+function demanderConnexion() {
+  if (connexionOuverte) return; connexionOuverte = true;
+  const v = fenetre(`<h3>Atelier Basalte</h3><p class="petit">Tape le code du cluster. Il est demandé une fois par appareil, puis à chaque validation.</p>
+    <input type="password" id="pinc" inputmode="numeric" autocomplete="off" placeholder="Code" style="width:100%">
+    <input id="nomc" placeholder="Nom de cet appareil, par exemple Omen" style="width:100%;margin-top:8px">
+    <p id="errc" class="petit" style="color:var(--magma)"></p>
+    <div class="ligne" style="justify-content:flex-end"><button class="plein" id="okc">Entrer</button></div>`);
+  const go = async () => {
+    try { await api("/api/connexion", {pin: $("#pinc", v).value, nom: $("#nomc", v).value || "appareil"}); v.remove(); connexionOuverte = false; demarrer(); }
+    catch (e) { $("#errc", v).textContent = e.message; }
+  };
+  $("#okc", v).onclick = go; $("#pinc", v).onkeydown = e => { if (e.key === "Enter") go(); }; $("#pinc", v).focus();
+}
+
+// ================================================================== état
+const S = {equipe: [], salons: [], infoSalons: {}, conversations: [], conv: null, convData: null, etat: {}, cluster: {}, dernier: 0,
+  ecouteurs: new Set(), sec: "salons", salon: null, msgs: [], vus: JSON.parse(localStorage.getItem("basalte-vus") || "{}"), filtre: ""};
+const agent = p => S.equipe.find(a => a.profil === p);
+const nomAgent = p => p === "fondateur" ? "Fondateur" : (agent(p) || {}).nom || p || "?";
+const accent = p => (agent(p) || {}).accent || "#b5bcbf";
+function hexa(profil, taille = "", st) {
+  const fam = st ? famille(st) : (agent(profil) ? famille(agent(profil).statut) : "libre");
+  const img = profil && agent(profil) ? `<img src="/portrait/${h(profil)}.png" alt="" loading="lazy" onerror="this.outerHTML='<span class=ini>${h(nomAgent(profil)[0])}</span>'">`
+    : `<span class="ini">${h((profil === "fondateur" ? "R" : (profil || "?")[0] || "?").toUpperCase())}</span>`;
+  return `<span class="hx ${taille} ${profil === "fondateur" ? "" : fam}" aria-hidden="true"><span class="bord"></span>${img}</span>`;
+}
+function marquerVu(sid) { S.vus[sid] = Date.now() / 1000; localStorage.setItem("basalte-vus", JSON.stringify(S.vus)); }
+
+// ================================================================== flux en direct
+let source = null, majPlanifiee = null;
+function ouvrirFlux() {
+  if (source) source.close();
+  source = new EventSource("/api/flux?depuis=" + S.dernier);
+  source.onopen = () => { $("#direct").className = "direct ok"; $("#direct").title = "En direct"; };
+  source.onerror = () => { $("#direct").className = "direct ko"; $("#direct").title = "Reconnexion…"; };
+  source.addEventListener("ev", m => {
+    const e = JSON.parse(m.data);
+    S.dernier = Math.max(S.dernier, e.id);
+    if (e.type === "salon") return surSalon(e);
+    S.ecouteurs.forEach(f => { try { f(e); } catch (err) { console.error(err); } });
+    planifierMaj();
+  });
+  // états poussés par le serveur dès qu'ils changent : rien n'est redemandé à intervalle
+  source.addEventListener("equipe", m => { S.equipe = JSON.parse(m.data) || S.equipe; rendreColonnade(); rendreMembres();
+    if (S.sec === "equipe" && S.vue === "equipe") vueEquipe(); if (S.sec === "equipe") rendreListe(); });
+  source.addEventListener("machines", m => appliquerMachines(JSON.parse(m.data) || {}));
+  source.addEventListener("salons", async () => { await chargerSalons(); if (S.sec === "salons") rendreListe(); });
+}
+function planifierMaj() {
+  if (majPlanifiee) return;
+  majPlanifiee = setTimeout(async () => { majPlanifiee = null; await chargerEtat(); }, 150);
+}
+async function chargerEquipe() {
+  try { S.equipe = await api("/api/equipe"); rendreColonnade(); rendreMembres(); if (S.sec === "equipe" && !S.arg) vueEquipe(); } catch (e) {}
+}
+async function chargerEtat() {
+  try {
+    S.etat = await api("/api/etat");
+    const p = (id, n) => { $(id).innerHTML = n ? `<span class="pastille">${n}</span>` : ""; };
+    p("#cNotifs", S.etat.non_lues); p("#cSuivi", S.etat.validations);
+    document.title = (S.etat.validations ? `(${S.etat.validations}) ` : "") + "Atelier Basalte";
+  } catch (e) {}
+}
+function appliquerMachines(d) {
+  const srv = d.serveurs || {};
+  const barre = (id, s) => { const b = $(id); if (!b) return;
+    b.className = "barre" + (s && s.en_ligne ? "" : " eteint");
+    b.firstElementChild.style.height = (s && s.en_ligne ? Math.max(6, s.charge_gpu || 0) : 6) + "%";
+    b.parentElement.title = `${s ? s.nom : ""} : ${s && s.en_ligne ? "IA en ligne, carte à " + (s.charge_gpu ?? "?") + " %" : "IA arrêtée"}`; };
+  barre("#bN", srv.nvidia); barre("#bA", srv.amd);
+  if (S.vue === "cluster") { clearTimeout(S.tCluster); S.tCluster = setTimeout(vueCluster, 300); }
+}
+async function chargerCluster() {
+  try {
+    S.cluster = await api("/api/cluster");
+    const srv = (S.cluster.etat || {}).serveurs || {};
+    const barre = (id, s) => { const m = (s || {}).machine || {}, b = $(id); if (!b) return;
+      b.className = "barre" + (s && s.en_ligne ? "" : " eteint");
+      b.firstElementChild.style.height = (s && s.en_ligne ? Math.max(6, m.charge_gpu || 0) : 6) + "%";
+      b.parentElement.title = `${s ? s.nom : ""} : ${s && s.en_ligne ? "IA en ligne, carte à " + (m.charge_gpu ?? "?") + " %" : "IA arrêtée"}`; };
+    barre("#bN", srv.nvidia); barre("#bA", srv.amd);
+  } catch (e) {}
+}
+
+// ================================================================== la colonnade (signature)
+function rendreColonnade() {
+  const c = $("#colonnade"); if (!c || !S.equipe.length) return;
+  const n = S.equipe.length, W = 272, L = W / n, H = 96, cw = L * .64;
+  const cols = S.equipe.map((a, i) => {
+    const fam = famille(a.statut), ht = Math.max(12, H * (HAUTEUR[a.statut] ?? .2));
+    const x = i * L + (L - cw) / 2, y = H - ht;
+    const coul = fam === "actif" ? ["#a3c26e", "#7f9a52", "#c4dc98"] : fam === "bloque" ? ["#ef8547", "#b9612f", "#f6b088"] : fam === "attend" ? ["#5d7d89", "#486470", "#86b4c6"] : ["#343c42", "#2a3136", "#475057"];
+    const cap = cw * .28;
+    return `<g class="col" data-p="${h(a.profil)}" tabindex="0" role="button" aria-label="${h(a.nom)} : ${h(STATUTS[a.statut] || a.statut)}">
+      <title>${h(a.nom)} · ${h(STATUTS[a.statut] || a.statut)}${a.carte ? " · " + h(a.carte.title) : a.detail ? " · " + h(a.detail) : ""}</title>
+      <rect class="corps-col" x="${x}" y="${y + cap / 2}" width="${cw}" height="${ht - cap / 2}" fill="${coul[1]}"/>
+      <rect x="${x}" y="${y + cap / 2}" width="${cw / 2}" height="${ht - cap / 2}" fill="${coul[0]}" opacity=".9" class="corps-col"/>
+      <polygon class="tete-col" points="${x},${y + cap / 2} ${x + cw * .25},${y} ${x + cw * .75},${y} ${x + cw},${y + cap / 2} ${x + cw * .75},${y + cap} ${x + cw * .25},${y + cap}" fill="${coul[2]}"/>
+      <text x="${x + cw / 2}" y="${H + 15}" text-anchor="middle" font-size="10.5" fill="${fam === "libre" ? "#6a7479" : "#b5bcbf"}">${h(a.nom.slice(0, 3))}</text></g>`;
+  }).join("");
+  const actifs = S.equipe.filter(a => famille(a.statut) === "actif").length, att = S.equipe.filter(a => a.statut === "bloque").length;
+  c.innerHTML = `<svg viewBox="-2 -4 ${W + 4} ${H + 22}" role="group" aria-label="Activité de l'équipe">${cols}</svg>
+    <div class="lg"><span>${actifs ? `<b style="color:var(--olivine)">${actifs}</b> au travail` : "Équipe au repos"}</span><span>${att ? `<b style="color:var(--magma)">${att}</b> t'attend${att > 1 ? "ent" : ""}` : `${S.equipe.length - actifs} au repos`}</span></div>`;
+  $$(".col", c).forEach(g => { const go = () => location.hash = "#/agent/" + g.dataset.p; g.onclick = go; g.onkeydown = e => { if (e.key === "Enter") go(); }; });
+}
+function ligneMembre(a, detail) {
+  const st = STATUTS[a.statut] || a.statut;
+  const quoi = detail || (a.carte ? a.carte.title : a.detail) || a.titre;
+  return `<div class="membre ${famille(a.statut)}" data-p="${h(a.profil)}" tabindex="0">${hexa(a.profil, "", a.statut)}
+    <div style="min-width:0"><div class="n" style="color:${famille(a.statut) === "libre" ? "inherit" : h(a.accent)}">${h(a.nom)} <small>${h(st)}</small></div>
+    <div class="d" title="${h(quoi)}">${h(quoi)}</div></div></div>`;
+}
+function rendreMembres() {
+  const d = $("#membres"); if (!d) return;
+  let html = "";
+  const m = S.sec === "missions" && S.convData && S.conv && S.convData.conversation.id === S.conv ? S.convData.missions[S.convData.missions.length - 1] : null;
+  if (m) {
+    const profils = [...new Set(m.graphe.noeuds.map(n => n.assignee))];
+    html += `<div class="groupe">Dans cette mission · ${profils.length}</div>` + profils.map(p => {
+      const a = agent(p) || {profil: p, nom: p, statut: "libre", accent: "#b5bcbf"};
+      const cartes = m.graphe.noeuds.filter(n => n.assignee === p);
+      const act = cartes.find(n => n.status === "running") || cartes.find(n => n.status === "blocked") || cartes[cartes.length - 1];
+      const ici = a.mission === m.id;
+      const st = ici ? a.statut : (act && {done: "libre", archived: "libre", todo: "attend", ready: "en_file", blocked: "bloque"}[act.status]) || "libre";
+      const fini = act && act.status === "done" ? "a fini : " : "";
+      return ligneMembre({...a, statut: st}, fini + (act ? act.title : "")).replace('data-p=', `data-fil="${h(act ? act.id : "")}" data-p=`);
+    }).join("");
+  }
+  const groupes = [["bloque", "T'attendent"], ["actif", "Au travail"], ["attend", "En attente"], ["libre", "Libres"]];
+  for (const [f, titre] of groupes) {
+    const l = S.equipe.filter(a => famille(a.statut) === f && !(m && a.mission === m.id));
+    if (!l.length) continue;
+    if (f === "libre") html += `<div class="groupe">${titre} · ${l.length}</div><div class="repos">${l.map(a => `<a href="#/agent/${h(a.profil)}" title="${h(a.nom)}, libre">${hexa(a.profil, "p", "libre")}</a>`).join("")}</div>`;
+    else html += `<div class="groupe">${titre} · ${l.length}</div>` + l.map(a => ligneMembre(a)).join("");
+  }
+  d.innerHTML = html;
+  $$(".membre", d).forEach(x => { const go = () => location.hash = x.dataset.fil ? "#/fil/" + x.dataset.fil : "#/agent/" + x.dataset.p;
+    x.onclick = go; x.onkeydown = e => { if (e.key === "Enter") go(); }; });
+}
+
+// ================================================================== navigation
+window.addEventListener("hashchange", router);
+function router() {
+  const morceaux = location.hash.replace(/^#\/?/, "").split("/");
+  let [v, ...reste] = morceaux; const arg = reste.join("/") ? decodeURIComponent(reste.join("/")) : "";
+  if (v === "espace") v = "missions";
+  const sec = {salon: "salons", missions: "missions", fil: "missions", graphe: "missions", equipe: "equipe", agent: "equipe",
+    suivi: "suivi", activite: "suivi", taches: "suivi", validations: "suivi", historique: "suivi", cluster: "cluster"}[v] || "salons";
+  S.sec = sec; S.vue = v || "salon"; S.arg = arg; S.ecouteurs.clear();
+  $$(".rail a.r[data-sec]").forEach(a => a.classList.toggle("actif", a.dataset.sec === sec));
+  $("#app").classList.remove("liste-ouverte");
+  rendreListe();
+  const vues = {salon: () => vueSalon(arg), missions: () => vueMission(arg), fil: () => vueFil(arg), graphe: () => vueGraphe(arg),
+    equipe: vueEquipe, agent: () => vueAgent(arg), suivi: vueValidations, activite: vueActivite, taches: vueTaches,
+    validations: vueValidations, historique: vueHistorique, cluster: vueCluster};
+  (vues[S.vue] || (() => vueSalon(arg)))();
+  rendreMembres();
+}
+function tete(titre, sujet = "", actions = "") {
+  return `<header class="tete"><button class="nu" id="ouvrirListe" title="Liste" style="display:none">☰</button><h2>${titre}</h2>${sujet ? `<div class="sujet">${sujet}</div>` : ""}<div class="actions">${actions}</div></header>`;
+}
+function principal(html) {
+  const p = $("#principal"); p.innerHTML = html;
+  const o = $("#ouvrirListe"); if (o && innerWidth <= 820) { o.style.display = ""; o.onclick = () => $("#app").classList.add("liste-ouverte"); }
+  return p;
+}
+
+// ================================================================== liste (colonne 2)
+async function rendreListe() {
+  const t = $("#titreListe"), c = $("#contenuListe");
+  if (S.sec === "salons") {
+    t.textContent = (S.infoSalons.serveur && S.infoSalons.serveur.nom || "Salons").replace(/Basalte/i, "Basalte");
+    if (!S.salons.length) await chargerSalons();
+    const parCat = {};
+    S.salons.filter(s => s.type !== "dm" && s.type !== "fil").forEach(s => (parCat[s.categorie || "Autres"] ||= []).push(s));
+    const ordre = ["LA RUCHE", "ATELIERS", "SYSTÈMES", "ACCUEIL"];
+    const cats = Object.keys(parCat).sort((a, b) => (ordre.indexOf(a) + 99) % 99 - (ordre.indexOf(b) + 99) % 99);
+    let html = `<input class="chercher" placeholder="Aller à…  (Ctrl+K)" id="ouvrirPalette" readonly>`;
+    const plies = JSON.parse(localStorage.getItem("basalte-plies") || '["SYSTÈMES","ACCUEIL"]');
+    for (const cat of cats) {
+      const plie = plies.includes(cat) && !parCat[cat].some(s => s.id === S.salon);
+      html += `<button class="groupe pli" data-cat="${h(cat)}" aria-expanded="${!plie}">${plie ? "▸" : "▾"} ${h(cat.charAt(0) + cat.slice(1).toLowerCase())}</button>`;
+      if (plie) { const nb = parCat[cat].filter(nonLu).length; if (nb) html += `<div class="petit" style="padding:0 16px">${nb} non lu${nb > 1 ? "s" : ""}</div>`; continue; }
+      for (const s of parCat[cat]) {
+        html += itemSalon(s);
+        if (s.type === "forum") S.salons.filter(f => f.parent === s.id).slice(0, 8).forEach(f => html += itemSalon(f, true));
+      }
+    }
+    html += `<div class="groupe">Messages directs</div>` + S.salons.filter(s => s.type === "dm").map(s => {
+      const a = agent(s.profil) || {statut: "libre"};
+      return `<a class="item ${S.salon === s.id ? "actif" : ""} ${nonLu(s) ? "nonlu" : ""}" href="#/salon/${encodeURIComponent(s.id)}">${hexa(s.profil, "p", a.statut)}<span class="n">${h(s.nom)}</span>${nonLu(s) ? '<span class="pt"></span>' : ""}</a>`;
+    }).join("");
+    c.innerHTML = html;
+    $("#ouvrirPalette").onclick = palette;
+    $$(".pli", c).forEach(b => b.onclick = () => { const p = new Set(JSON.parse(localStorage.getItem("basalte-plies") || '["SYSTÈMES","ACCUEIL"]'));
+      p.has(b.dataset.cat) ? p.delete(b.dataset.cat) : p.add(b.dataset.cat); localStorage.setItem("basalte-plies", JSON.stringify([...p])); rendreListe(); });
+  } else if (S.sec === "missions") {
+    t.textContent = "Missions";
+    await chargerConversations();
+  } else if (S.sec === "equipe") {
+    t.textContent = "L'équipe";
+    c.innerHTML = `<a class="item ${!S.arg ? "actif" : ""}" href="#/equipe"><span class="ic">⬡</span><span class="n">Toute l'équipe</span></a>` +
+      `<div class="groupe">Agents</div>` + S.equipe.map(a => `<a class="item ${S.arg === a.profil ? "actif" : ""}" href="#/agent/${h(a.profil)}">${hexa(a.profil, "p", a.statut)}<span class="n">${h(a.nom)}</span><span class="s">${h(STATUTS[a.statut] || "")}</span></a>`).join("");
+  } else if (S.sec === "suivi") {
+    t.textContent = "Suivi";
+    const it = (v, n, ic, extra = "") => `<a class="item ${S.vue === v || (v === "validations" && S.vue === "suivi") ? "actif" : ""}" href="#/${v}"><span class="ic">${ic}</span><span class="n">${n}</span>${extra}</a>`;
+    c.innerHTML = it("validations", "Validations", "✓", S.etat.validations ? `<span class="pastille">${S.etat.validations}</span>` : "") + it("taches", "Tâches de Hermes", "▤") + it("activite", "Activité en direct", "∿") + it("historique", "Historique et recherche", "⌕") +
+      `<div class="groupe">Applications</div>` + (S.etat.liens || []).map(l => `<a class="item" href="${h(l.url)}" target="_blank" rel="noopener"><span class="ic">↗</span><span class="n">${h(l.nom)}</span></a>`).join("");
+  } else if (S.sec === "cluster") {
+    t.textContent = "Les machines";
+    c.innerHTML = `<a class="item actif" href="#/cluster"><span class="ic">▭</span><span class="n">État des deux PC</span></a>` +
+      (S.etat.liens || []).map(l => `<a class="item" href="${h(l.url)}" target="_blank" rel="noopener"><span class="ic">↗</span><span class="n">${h(l.nom)}</span></a>`).join("");
+  }
+}
+const nonLu = s => s.dernier && s.id !== S.salon && s.dernier > (S.vus[s.id] || 0) && (S.vus[s.id] || s.type === "dm");
+function itemSalon(s, sous = false) {
+  const ic = {texte: "#", vocal: "🔊", forum: "▦", fil: "↳"}[s.type] || "#";
+  const a = s.profil && agent(s.profil);
+  return `<a class="item ${sous ? "sous" : ""} ${S.salon === s.id ? "actif" : ""} ${nonLu(s) ? "nonlu" : ""}" href="#/salon/${encodeURIComponent(s.id)}" title="${h((a ? a.nom + " répond ici. " : "") + (s.sujet || ""))}">
+    <span class="ic">${ic}</span><span class="n">${h(s.nom)}</span>${nonLu(s) ? '<span class="pt"></span>' : ""}</a>`;
+}
+async function chargerSalons() {
+  try { S.infoSalons = await api("/api/salons"); S.salons = S.infoSalons.salons; } catch (e) { S.salons = []; }
+}
+
+// ================================================================== SALONS
+let tempoSalon = null;
+function surSalon(e) {
+  const d = safeJson(e.details);
+  const s = S.salons.find(x => x.id === d.salon);
+  if (s) s.dernier = e.ts;
+  if (d.salon === S.salon && S.vue === "salon") { clearTimeout(tempoSalon); tempoSalon = setTimeout(() => chargerMessages(true), d.quoi === "suite" ? 150 : 300); }
+  else if (S.sec === "salons") { clearTimeout(S.tListe); S.tListe = setTimeout(rendreListe, 800); }
+  const nb = S.salons.filter(nonLu).length; $("#cSalons").innerHTML = nb ? `<span class="pastille">${nb}</span>` : "";
+}
+async function vueSalon(sid) {
+  if (!S.salons.length) await chargerSalons();
+  if (!sid) { const g = S.salons.find(s => s.nom === "général" && s.type === "texte") || S.salons[0]; if (g) { location.replace("#/salon/" + encodeURIComponent(g.id)); return; } }
+  const s = S.salons.find(x => x.id === sid);
+  if (!s) { principal(tete("Salon") + `<div class="vide"><h2>Salon introuvable</h2><p>Il a peut-être été fermé sur Discord.</p></div>`); return; }
+  S.salon = sid; marquerVu(sid); rendreListe();
+  if (s.type === "vocal") return vueVocal(s);
+  if (s.type === "forum") return vueForum(s);
+  const a = s.profil && agent(s.profil);
+  const qui = s.type === "dm" ? `Message direct avec ${h(s.nom)}` : a ? `Ici, tu parles à <b>${h(a.nom)}</b>` : `Ici, tu parles à <b>${h(nomAgent(defaut(s)))}</b>`;
+  const sujet = s.type === "dm" ? h((agent(s.profil) || {}).titre || "") : h(s.sujet || "");
+  principal(tete(`${s.type === "dm" ? "" : "<span style='color:var(--cendre)'>#</span> "}${h(s.nom)}`, sujet,
+      s.type === "dm" ? `<a href="#/agent/${h(s.profil)}"><button class="nu">Profil et travail</button></a>` : "") +
+    `<div class="zone" id="zone"><div class="fil" id="fil"></div></div>
+    <div class="saisie"><div class="boite"><textarea id="txt" rows="1" placeholder="${s.type === "dm" ? "Écrire à " + h(s.nom) : "Écrire dans #" + h(s.nom)}" aria-label="Message"></textarea><button class="plein" id="envoyer">Envoyer</button></div>
+    <div class="aide">${S.infoSalons.parole_directe === "ok" ? `Répond : <b>${h(nomAgent(s.profil || defaut(s)))}</b>${s.type === "dm" ? "" : ". Tape @ pour un autre agent."}` : "Lecture seule pour l'instant : l'écriture aux agents arrive bientôt."}</div></div>`);
+  brancherSaisie(async t => { const r = await api(`/api/salons/${encodeURIComponent(sid)}/envoyer`, {texte: t}); await chargerMessages(true); return r; }, true);
+  await chargerMessages(false);
+}
+const defaut = s => /réunion|projet/.test(s.nom || "") ? "default" : "mentor";
+async function chargerMessages(garder) {
+  const sid = S.salon; let d;
+  try { d = await api("/api/salons/" + encodeURIComponent(sid)); } catch (e) { toast(e.message); return; }
+  if (sid !== S.salon) return;
+  S.msgs = d.messages; marquerVu(sid);
+  rendreMessages(garder);
+}
+function rendreMessages(garder) {
+  const fil = $("#fil"), zone = $("#zone"); if (!fil) return;
+  const enBas = !garder || zone.scrollHeight - zone.scrollTop - zone.clientHeight < 120;
+  let html = "", prec = null, jourPrec = "";
+  if (!S.msgs.length) html = `<div class="vide"><h2>Rien encore ici</h2><p>Les échanges de ce salon apparaîtront ici dès qu'un agent ou toi écrirez.</p></div>`;
+  let notes = [];
+  const viderNotes = () => { if (!notes.length) return;
+    html += `<details class="notes"><summary>${notes.length === 1 ? "1 avis automatique" : notes.length + " avis automatiques"}</summary>${notes.map(n => `<div class="note"><span class="h">${heure(n.ts)}</span>${h(n.texte.replace(/^\W*\[\w+\]\s*/, ""))}</div>`).join("")}</details>`;
+    notes = []; prec = null; };
+  for (const m of S.msgs) {
+    const j = new Date(m.ts * 1000).toDateString();
+    if (j !== jourPrec) { viderNotes(); html += `<div class="jour-sep">${h(dateLongue(m.ts))}</div>`; jourPrec = j; prec = null; }
+    if (estNote(m.texte)) { notes.push(m); continue; }
+    viderNotes();
+    const groupe = prec && prec.auteur === m.auteur && prec.auteur_nom === m.auteur_nom && m.ts - prec.ts < 300 && m.etat !== "en_cours" && prec.etat !== "en_cours";
+    html += ligneMessage(m, !groupe);
+    prec = m;
+  }
+  viderNotes();
+  fil.innerHTML = html;
+  $$("[data-stop]", fil).forEach(b => b.onclick = async () => { try { toast((await api(`/api/salons/msg/${b.dataset.stop}/stop`, {})).message); } catch (e) { toast(e.message); } });
+  $$("[data-steer]", fil).forEach(b => b.onclick = async () => { const t = await ecrireFenetre("Préciser pendant qu'il travaille", "L'agent reçoit ta précision à sa prochaine étape, sans repartir de zéro.");
+    if (t) try { toast((await api(`/api/salons/msg/${b.dataset.steer}/steer`, {texte: t})).message); } catch (e) { toast(e.message); } });
+  if (enBas) zone.scrollTop = zone.scrollHeight;
+}
+// avis automatiques du kanban de Hermes (« [default] @x Kanban t_… done ») : repliés, pas des messages
+// lignes de service de Hermes (redémarrage, reprise, avis du kanban) : repliées, ce ne sont pas des messages
+const SERVICE = /^\W{0,4}(\[\w+\]\s+@?\S*\s*Kanban\s+t_\w+|Recovered reply|An automated delivery|Hermes is shutting down|Gateway online|Gateway (is )?restarting)/;
+const estNote = t => { const l = String(t || "").split("\n").filter(x => x.trim()); return l.length > 0 && SERVICE.test(l[0]) && l.every(x => SERVICE.test(x) || /^\W{0,4}(online, send|run; verify)/.test(x)); };
+// lignes de progression de Hermes (« 📋 kanban_show… », « ⏳ Working — 3 min ») : en puces
+function nettoyer(t) {
+  const outils = [], garde = [];
+  for (const l of String(t || "").split("\n")) {
+    const o = l.match(/^\s*[^\w\s]{0,3}\s*([a-z][a-z0-9_]{2,})\s*(…|\.\.\.)\s*$/);
+    if (o) { outils.push(o[1]); continue; }
+    if (/^\s*\W{0,3}\s*Working\s+—/.test(l) || SERVICE.test(l) || /^\W{0,4}(online, send any message|run; verify their effects)/.test(l)) continue;
+    garde.push(l);
+  }
+  return {texte: garde.join("\n").trim(), outils};
+}
+function ligneMessage(m, tete) {
+  const d = safeJson(m.details);
+  const net = nettoyer(m.texte);
+  if (net.outils.length && !(d.outils || []).length) d.outils = net.outils.map(o => ({outil: o, etat: "fini"}));
+  m = {...m, texte: net.texte};
+  const profil = m.auteur === "fondateur" ? "fondateur" : m.profil || (agent(m.auteur) ? m.auteur : null);
+  const nom = profil === "fondateur" ? "Fondateur" : profil ? nomAgent(profil) : m.auteur_nom;
+  const coul = profil === "fondateur" ? "var(--lichen)" : profil ? accent(profil) : "var(--brume)";
+  const enCours = m.etat === "en_cours";
+  const outils = (d.outils || []).length ? `<div class="outils">${d.outils.map(o => `<span class="puce ${o.etat}" title="${h(o.apercu || "")}">⚙ ${h(o.outil)}${o.fin ? " · " + duree(o.fin - o.debut) : o.etat === "en_cours" ? " …" : ""}</span>`).join("")}</div>` : "";
+  const pieces = (d.pieces || []).length ? `<div class="pieces">${d.pieces.map(p => `<span>📎 ${h(p.nom)}</span>`).join("")}</div>` : "";
+  const corps = m.texte ? `<div class="texte">${md(m.texte)}</div>` : "";
+  const travail = enCours ? `<div class="travaille"><span class="pouls"></span>${(d.outils || []).some(o => o.etat === "en_cours") ? "utilise un outil" : m.texte ? "écrit" : m.run_id ? "réfléchit (attend le modèle)" : "reçoit ton message"}
+    <button class="nu" data-steer="${m.id}">Préciser</button><button class="nu" data-stop="${m.id}">Arrêter</button></div>` : "";
+  const erreur = m.etat === "erreur" && !m.texte ? `<div class="petit" style="color:var(--magma)">Pas de réponse.</div>` : "";
+  const src = m.source === "atelier" && profil !== "fondateur" ? "" : m.source === "atelier" ? "" : "";
+  const vers = d.vers && profil === "fondateur" ? `<span class="t">à ${h(nomAgent(d.vers))}</span>` : "";
+  if (!tete) return `<div class="msg"><div class="heure-c">${heure(m.ts)}</div><div>${corps}${pieces}${outils}${travail}${erreur}</div></div>`;
+  return `<div class="msg tete-grp ${m.etat === "erreur" ? "cible" : ""}"><div class="gauche">${hexa(profil || "?", "", profil && profil !== "fondateur" && enCours ? "travaille" : null)}</div><div>
+    <div class="qui"><b style="color:${h(coul)}">${h(nom)}</b>${vers}<span class="t">${heure(m.ts)}</span>${m.source === "atelier" ? `<span class="src">Atelier</span>` : ""}${src}</div>
+    ${corps}${pieces}${outils}${travail}${erreur}</div></div>`;
+}
+function brancherSaisie(envoi, mentions) {
+  const t = $("#txt"), b = $("#envoyer");
+  const ajuster = () => { t.style.height = "auto"; t.style.height = Math.min(240, t.scrollHeight) + "px"; };
+  let sug = null, sel = 0;
+  const fermer = () => { if (sug) { sug.remove(); sug = null; } };
+  const go = async () => { const v = t.value.trim(); if (!v) return; b.disabled = true;
+    try { await envoi(v); t.value = ""; ajuster(); } catch (e) { toast(e.message); } finally { b.disabled = false; t.focus(); } };
+  b.onclick = go;
+  t.oninput = () => {
+    ajuster(); if (!mentions) return;
+    const avant = t.value.slice(0, t.selectionStart), m = avant.match(/@([\wÀ-ÿ'-]*)$/);
+    fermer(); if (!m) return;
+    const q = m[1].toLowerCase(), l = S.equipe.filter(a => a.nom.toLowerCase().startsWith(q) || a.profil.startsWith(q)).slice(0, 6);
+    if (!l.length) return;
+    sel = 0; sug = document.createElement("div"); sug.className = "suggest";
+    sug.innerHTML = l.map((a, i) => ligneMembre(a).replace('class="membre', `class="membre ${i === 0 ? "sel" : ""}`)).join("");
+    t.closest(".saisie").append(sug);
+    $$(".membre", sug).forEach((x, i) => x.onmousedown = e => { e.preventDefault(); choisir(l[i]); });
+    sug._l = l;
+  };
+  const choisir = a => { const pos = t.selectionStart, avant = t.value.slice(0, pos).replace(/@([\wÀ-ÿ'-]*)$/, "@" + a.nom + " ");
+    t.value = avant + t.value.slice(pos); t.selectionStart = t.selectionEnd = avant.length; fermer(); t.focus(); };
+  t.onkeydown = e => {
+    if (sug) {
+      const items = $$(".membre", sug);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); items[sel].classList.remove("sel"); sel = (sel + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length; items[sel].classList.add("sel"); return; }
+      if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); choisir(sug._l[sel]); return; }
+      if (e.key === "Escape") { fermer(); return; }
+    }
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); go(); }
+  };
+  t.onblur = () => setTimeout(fermer, 150);
+  if (innerWidth > 820) t.focus();
+}
+async function vueVocal(s) {
+  const d = await api("/api/salons/" + encodeURIComponent(s.id));
+  const g = S.infoSalons.serveur || {};
+  const recents = d.messages.filter(m => Date.now() / 1000 - m.ts < 900);
+  const presents = [...new Set(recents.map(m => m.profil).filter(Boolean))];
+  principal(tete(`🔊 ${h(s.nom)}`, "La Salle Basalte : les réunions de vive voix", `<a href="https://discord.com/channels/${h(g.id || "")}/${h(s.discord_id)}" target="_blank" rel="noopener"><button class="plein">Rejoindre sur Discord</button></a>`) +
+    `<div class="zone" id="zone"><div class="page" style="padding-bottom:0">
+      <p class="intro">Entre dans ce salon vocal sur Discord, puis écris <b>@tous</b> ou le nom d'un agent avec « viens » pour qu'ils te rejoignent. Chaque réplique s'écrit ici en direct.</p>
+      <div class="vocal">${(presents.length ? presents : []).map(p => `<div class="siege">${hexa(p, "g", "travaille")}<span class="n">${h(nomAgent(p))}</span><span class="petit">a parlé il y a peu</span></div>`).join("") || `<div class="petit" style="grid-column:1/-1">Personne n'a parlé ces 15 dernières minutes. Les répliques des réunions passées sont plus bas.</div>`}</div>
+    </div><div class="fil" id="fil"></div></div>`);
+  S.msgs = d.messages; rendreMessages(false);
+  if (!S.msgs.length) $("#fil").innerHTML = `<div class="systeme">Aucune réunion enregistrée ici pour l'instant.</div>`;
+}
+async function vueForum(s) {
+  const fils = S.salons.filter(f => f.parent === s.id);
+  principal(tete(`▦ ${h(s.nom)}`, h(s.sujet || "Un fil par projet")) + `<div class="zone"><div class="page"><div class="forum">${fils.map(f => `<a class="bloc cliquable" href="#/salon/${encodeURIComponent(f.id)}" style="display:block;color:inherit;text-decoration:none">
+    <h4>${h(f.nom)}</h4><div class="petit">${f.nb || 0} message(s)${f.dernier ? " · dernier " + jour(f.dernier) : ""}</div></a>`).join("") || `<p class="petit">Aucun fil ouvert en ce moment.</p>`}</div></div></div>`);
+}
+
+// ================================================================== palette (Ctrl+K)
+function palette() {
+  const v = fenetre(`<input id="pq" placeholder="Salon, agent ou mission…" aria-label="Chercher"><div class="res" id="pr"></div>`, "palette");
+  const entrees = [
+    ...S.salons.filter(s => s.type !== "fil").map(s => ({n: (s.type === "dm" ? "@" : "#") + s.nom, s: s.type === "dm" ? "message direct" : s.categorie, u: "#/salon/" + encodeURIComponent(s.id)})),
+    ...S.equipe.map(a => ({n: a.nom, s: a.titre, u: "#/agent/" + a.profil})),
+    ...S.conversations.map(c => ({n: c.titre, s: "mission · " + (MOTS[c.etat] || ""), u: "#/missions/" + c.id})),
+    {n: "Nouvelle mission", s: "Nestor planifie et délègue", u: "#/missions"}, {n: "Validations", s: "suivi", u: "#/validations"}, {n: "Les machines", s: "cluster", u: "#/cluster"}];
+  let sel = 0, l = entrees;
+  const rendre = () => { $("#pr", v).innerHTML = l.slice(0, 40).map((x, i) => `<a class="item ${i === sel ? "sel" : ""}" href="${x.u}"><span class="n">${h(x.n)}</span><span class="s">${h(x.s || "")}</span></a>`).join("") || `<p class="petit" style="padding:10px">Rien trouvé.</p>`;
+    $$("#pr a", v).forEach(a => a.onclick = () => v.remove()); };
+  $("#pq", v).oninput = e => { const q = e.target.value.toLowerCase(); l = entrees.filter(x => (x.n + " " + (x.s || "")).toLowerCase().includes(q)); sel = 0; rendre(); };
+  $("#pq", v).onkeydown = e => {
+    if (e.key === "ArrowDown") { sel = Math.min(sel + 1, l.length - 1); rendre(); e.preventDefault(); }
+    if (e.key === "ArrowUp") { sel = Math.max(sel - 1, 0); rendre(); e.preventDefault(); }
+    if (e.key === "Enter" && l[sel]) { location.hash = l[sel].u; v.remove(); }
+  };
+  rendre(); $("#pq", v).focus();
+}
+document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); palette(); } });
+
+// ================================================================== MISSIONS
+async function chargerConversations() {
+  try { S.conversations = await api("/api/conversations" + (S.filtre ? "?q=" + encodeURIComponent(S.filtre) : "")); } catch (e) { return; }
+  const nbAtt = S.conversations.filter(c => c.etat === "attente").length;
+  $("#cMissions").innerHTML = nbAtt ? `<span class="pastille">${nbAtt}</span>` : "";
+  if (S.sec !== "missions") return;
+  const c = $("#contenuListe");
+  const groupes = [["attente","T'attendent"],["en_cours","En cours"],["pause","En pause"],["erreur","En erreur"],["terminee","Terminées"],["annulee","Annulées"]];
+  let html = `<div style="padding:8px"><button class="plein" style="width:100%" id="btnNouv">Nouvelle mission</button></div>
+    <input class="chercher" id="rech" placeholder="Chercher une mission" value="${h(S.filtre)}">`;
+  for (const [k, n] of groupes) {
+    const l = S.conversations.filter(x => (x.etat || "terminee") === k); if (!l.length) continue;
+    html += `<div class="groupe">${n} · ${l.length}</div>` + l.map(x => `<a class="item ${x.id === S.conv ? "actif" : ""}" href="#/missions/${x.id}" title="${h(x.titre)}">
+      <span class="ic" style="color:${k === "en_cours" ? "var(--olivine)" : k === "attente" || k === "erreur" ? "var(--magma)" : "var(--cendre)"}">◆</span><span class="n">${h(x.titre)}</span><span class="s">${heure(x.maj)}</span></a>`).join("");
+  }
+  if (!S.conversations.length) html += `<p class="petit" style="margin:14px 10px">${S.filtre ? "Rien trouvé." : "Pas encore de mission."}</p>`;
+  c.innerHTML = html;
+  $("#btnNouv").onclick = () => { S.conv = null; location.hash = "#/missions"; };
+  let tempo; $("#rech").oninput = e => { clearTimeout(tempo); tempo = setTimeout(() => { S.filtre = e.target.value; chargerConversations(); }, 300); };
+}
+async function vueMission(cid) {
+  S.conv = cid || null;
+  if (!S.conv) {
+    principal(tete("Nouvelle mission") + `<div class="zone"><div class="vide"><h2>Confie une mission à l'équipe</h2>
+      <p>Nestor la reçoit, fait son plan et répartit le travail. Tu suis chaque agent en direct et tu peux mettre en pause, préciser ou arrêter à tout moment. Rien ne part à l'extérieur (candidature, e-mail) sans ta validation.</p></div></div>
+      <div class="saisie"><div class="ligne" style="margin-bottom:8px"><input id="titreNouv" placeholder="Titre (facultatif)" style="flex:1"><input id="projetNouv" placeholder="Projet (facultatif), par exemple Job Hunter" style="flex:1"></div>
+      <div class="boite"><textarea id="txt" rows="2" placeholder="Par exemple : analyse les offres d'emploi qui correspondent à mon profil et présente-moi les trois meilleures."></textarea><button class="plein" id="envoyer">Lancer la mission</button></div></div>`);
+    brancherSaisie(async t => { const r = await api("/api/conversations", {texte: t, titre: $("#titreNouv").value, projet: $("#projetNouv").value}); location.hash = "#/missions/" + r.conversation; });
+    rendreMembres(); return;
+  }
+  principal(`<div id="enteteMission">${tete("…")}</div><div class="zone" id="zone"><div class="fil" id="fil"></div></div>
+    <div class="saisie"><div class="boite"><textarea id="txt" rows="1" placeholder="Écrire à Nestor"></textarea><button class="plein" id="envoyer">Envoyer</button></div><div class="aide" id="aide"></div></div>`);
+  brancherSaisie(async t => { await api(`/api/conversations/${S.conv}/message`, {texte: t}); rafraichirConv(); });
+  rafraichirConv();
+  S.ecouteurs.add(e => { if (S.conv && e.conv_id === S.conv) rafraichirConv(); if (["mission","fil_principal","notification"].includes(e.type)) chargerConversations(); });
+}
+let rafEnCours = null;
+function rafraichirConv() {
+  clearTimeout(rafEnCours);
+  rafEnCours = setTimeout(async () => {
+    if (!S.conv) return;
+    try { S.convData = await api("/api/conversations/" + S.conv); } catch (e) { toast(e.message); return; }
+    const evs = [];
+    for (const m of S.convData.missions) evs.push(...await api(`/api/evenements?mission=${m.id}&importants=conv&limite=600`));
+    rendreConv(evs); rendreMembres();
+  }, 250);
+}
+function rendreConv(evs) {
+  const d = S.convData, m = d.missions[d.missions.length - 1];
+  const zone = $("#zone"), fil = $("#fil"); if (!fil) return;
+  const enBas = zone.scrollHeight - zone.scrollTop - zone.clientHeight < 120;
+  $("#enteteMission").innerHTML = tete(h(d.conversation.titre), d.conversation.projet ? h(d.conversation.projet) : "",
+    `${m ? `<span class="etat ${m.etat}">${MOTS[m.etat] || m.etat}</span>
+      <a href="#/graphe/${m.id}"><button class="nu">Graphe</button></a>
+      ${m.etat === "pause" ? `<button id="bReprendre" class="plein">Reprendre</button>` : ""}
+      ${["en_cours","attente"].includes(m.etat) ? `<button id="bPause">Pause</button>` : ""}
+      ${["en_cours","attente","pause","erreur"].includes(m.etat) ? `<button class="alerte" id="bAnnuler">Annuler</button>` : ""}` : ""}
+    <button class="nu" id="bModif" title="Titre et projet">Modifier</button>`);
+  $("#aide").textContent = m && ["en_cours","attente","pause"].includes(m.etat)
+    ? "Mission en cours : ton message va aux agents qui travaillent, à leur prochaine étape."
+    : "Mission finie : ton message lance une suite, Nestor repart du résultat.";
+  if (m) {
+    const ctl = (a, q) => async () => { if (q && !await confirmer(q[0], q[1], q[2])) return;
+      try { toast((await api(`/api/missions/${m.id}/${a}`, {})).message); rafraichirConv(); } catch (e) { toast(e.message); } };
+    $("#bPause") && ($("#bPause").onclick = ctl("pause", ["Mettre en pause ?", "Les agents qui travaillent sont arrêtés et leurs cartes attendent ta reprise. Le travail déjà fait est gardé.", "Mettre en pause"]));
+    $("#bReprendre") && ($("#bReprendre").onclick = ctl("reprendre"));
+    $("#bAnnuler") && ($("#bAnnuler").onclick = ctl("annuler", ["Annuler la mission ?", "Les agents sont arrêtés et les cartes non finies sont archivées dans Hermes. Ce qui est fini reste consultable.", "Annuler la mission"]));
+  }
+  $("#bModif").onclick = () => modifierConv(d.conversation);
+  const items = [...d.messages.map(x => ({k: "m", ts: x.ts, x})), ...evs.filter(e => !["notification","fil_principal","mission"].includes(e.type) && !(e.type === "carte_creee" && d.missions.some(mi => mi.racine === e.tache_id))).map(e => ({k: "e", ts: e.ts, x: e}))].sort((a, b) => a.ts - b.ts);
+  const blocs = [];
+  for (const it of items) { if (it.k === "e") { const b = blocs[blocs.length - 1]; if (b && b.k === "e") b.l.push(it.x); else blocs.push({k: "e", l: [it.x]}); } else blocs.push(it); }
+  const actif = m && ["en_cours","attente"].includes(m.etat);
+  const ouverts = new Set($$("#fil details.etapes[open]").map(x => x.dataset.k));
+  let html = "", jourPrec = "";
+  blocs.forEach((b, i) => {
+    const ts = b.k === "e" ? b.l[0].ts : b.x.ts, j = new Date(ts * 1000).toDateString();
+    if (j !== jourPrec) { html += `<div class="jour-sep">${h(dateLongue(ts))}</div>`; jourPrec = j; }
+    if (b.k !== "e") { html += bulleMission(b.x); return; }
+    const cle = String(b.l[0].id), ouvert = ouverts.has(cle) || (actif && i === blocs.length - 1);
+    html += `<details class="etapes" data-k="${cle}" ${ouvert ? "open" : ""}><summary>${b.l.length} étape${b.l.length > 1 ? "s" : ""} de travail${nomsUniques(b.l) ? " par " + h(nomsUniques(b.l)) : ""}</summary>${compacterOutils(b.l).map(ligneEv).join("")}</details>`;
+  });
+  if (m && m.etat === "en_cours") {
+    const actifs = S.equipe.filter(a => a.mission === m.id && a.statut !== "libre");
+    if (actifs.length) html += `<div class="systeme"><span class="travaille"><span class="pouls"></span>${actifs.map(a => `${h(a.nom)} : ${h((STATUTS[a.statut] || a.statut).toLowerCase())}`).join(" · ")}</span></div>`;
+  }
+  fil.innerHTML = html || `<div class="vide">Rien encore.</div>`;
+  $$("[data-repondre]", fil).forEach(b => b.onclick = () => repondre(b.dataset.repondre));
+  if (enBas) zone.scrollTop = zone.scrollHeight;
+}
+const nomsUniques = evs => [...new Set(evs.map(e => e.agent).filter(a => a && a !== "fondateur"))].map(nomAgent).join(", ");
+function ligneEv(e) {
+  const lien = e.tache_id ? ` <a href="#/fil/${h(e.tache_id)}">voir le fil</a>` : "";
+  let extra = "";
+  const d = safeJson(e.details);
+  if (e.type === "terminee" && d.resultat) extra = `<details><summary class="petit">résultat</summary><div class="texte">${md(d.resultat)}</div></details>`;
+  if (e.type === "echec" && d.raison) extra = `<div class="petit">${h(String(d.raison).slice(0, 300))}</div>`;
+  if (e.type === "commentaire" && d.texte) extra = `<details><summary class="petit">lire</summary><div class="texte">${md(d.texte)}</div></details>`;
+  if (e.type === "message" && d.texte) return `<div class="ev message"><span class="h">${heure(e.ts)}</span><span><b style="color:${h(accent(e.agent))}">${h(nomAgent(e.agent))}</b> <span class="parole">${md(d.texte)}</span></span></div>`;
+  if (e.type === "outil") return `<div class="ev outil"><span class="h">${heure(e.ts)}</span><span class="petit">⚙ ${h(nomAgent(e.agent))} · ${h(e._outils ? resumeOutils(e._outils) : (d.outil || "outil"))}${lien}</span></div>`;
+  if (e.type === "delegation" && d.corps) extra = `<details><summary class="petit">consigne donnée</summary><div class="texte">${md(d.corps)}</div></details>`;
+  return `<div class="ev ${h(e.type)}"><span class="h">${heure(e.ts)}</span><span><span class="r">${h(e.resume)}</span>${lien}${extra}</span></div>`;
+}
+function compacterOutils(l) {
+  const r = [];
+  for (const e of l) { const p = r[r.length - 1];
+    if (e.type === "outil" && p && p.type === "outil" && p.agent === e.agent) { p._outils.push(safeJson(e.details).outil || "outil"); continue; }
+    r.push(e.type === "outil" ? {...e, _outils: [safeJson(e.details).outil || "outil"]} : e); }
+  return r;
+}
+function resumeOutils(l) { const c = {}; l.forEach(o => c[o] = (c[o] || 0) + 1); return Object.entries(c).map(([o, n]) => n > 1 ? o + " ×" + n : o).join(", "); }
+function safeJson(t) { try { return typeof t === "string" ? JSON.parse(t) : (t || {}); } catch (e) { return {}; } }
+function bulleMission(x) {
+  if (x.role === "systeme") return `<div class="systeme">${h(x.texte)}</div>`;
+  const profil = x.role === "fondateur" ? "fondateur" : x.agent;
+  const lien = x.tache_id ? ` <a class="t" href="#/fil/${h(x.tache_id)}">voir le fil</a>` : "";
+  const quest = x.role === "question" ? `<div class="ligne" style="margin-top:6px"><button class="plein" data-repondre="${h(x.tache_id)}">Répondre</button></div>` : "";
+  return `<div class="msg tete-grp ${x.role === "question" ? "cible" : ""}"><div class="gauche">${hexa(profil)}</div><div>
+    <div class="qui"><b style="color:${profil === "fondateur" ? "var(--lichen)" : h(accent(profil))}">${h(nomAgent(profil))}</b><span class="t">${heure(x.ts)}</span>${x.role === "question" ? `<span class="t" style="color:var(--magma)">attend ta réponse</span>` : ""}${lien}</div>
+    <div class="texte">${md(x.texte)}</div>${quest}</div></div>`;
+}
+async function repondre(tid) {
+  const t = await ecrireFenetre("Répondre à l'agent", "Ta réponse est ajoutée à sa carte et la carte repart.");
+  if (t) try { await api(`/api/taches/${tid}/repondre`, {texte: t}); toast("Réponse transmise."); rafraichirConv(); } catch (e) { toast(e.message); }
+}
+function modifierConv(c) {
+  const v = fenetre(`<h3>Mission</h3><label class="petit">Titre</label><input id="ti" style="width:100%" value="${h(c.titre)}">
+    <label class="petit" style="display:block;margin-top:8px">Projet</label><input id="pr" style="width:100%" value="${h(c.projet || "")}" placeholder="Par exemple Job Hunter">
+    <div class="ligne" style="justify-content:space-between;margin-top:16px"><button class="alerte" id="sup">Supprimer</button>
+    <span class="ligne"><button class="nu" id="nonx">Annuler</button><button class="plein" id="ouix">Enregistrer</button></span></div>`);
+  $("#nonx", v).onclick = () => v.remove();
+  $("#ouix", v).onclick = async () => { try { await api(`/api/conversations/${c.id}/modifier`, {titre: $("#ti", v).value, projet: $("#pr", v).value}); v.remove(); rafraichirConv(); chargerConversations(); } catch (e) { toast(e.message); } };
+  $("#sup", v).onclick = async () => { v.remove(); supprimerConv(c); };
+}
+async function supprimerConv(c) {
+  if (!await confirmer("Supprimer cette mission de l'Atelier ?", `« ${c.titre} » disparaît de l'Atelier (messages, notifications, validations). Les cartes restent dans Hermes. C'est définitif.`, "Supprimer")) return;
+  try { await api(`/api/conversations/${c.id}/supprimer`, {confirmation: true}); S.conv = null; toast("Mission supprimée."); location.hash = "#/missions"; }
+  catch (e) { toast(e.message); }
+}
+
+// ================================================================== ÉQUIPE
+async function vueEquipe() {
+  if (!S.equipe.length) await chargerEquipe();
+  if (S.vue !== "equipe") return;
+  principal(tete("L'équipe", "Neuf agents, un poste chacun") + `<div class="zone"><div class="page"><div class="grille">${S.equipe.map(a => `<div class="bloc cliquable" data-p="${h(a.profil)}">
+    <div class="carte-agent">${hexa(a.profil, "g", a.statut)}<div style="min-width:0"><h4 style="color:${h(a.accent)}">${h(a.nom)}</h4><div class="petit">${h(a.titre)}</div></div></div>
+    <div style="margin-top:10px" class="clair">${h(STATUTS[a.statut] || a.statut)}${a.role_mission ? ` <span class="petit">· ${h(a.role_mission)}</span>` : ""}</div>
+    ${a.carte ? `<div class="petit">${h(a.carte.title)}</div>` : a.detail ? `<div class="petit">${h(a.detail)}</div>` : ""}
+    <div class="petit" style="margin-top:6px">${a.debut ? "Depuis " + duree(Date.now()/1000 - a.debut) + " · " : ""}${a.cartes_faites} carte${a.cartes_faites > 1 ? "s" : ""} finie${a.cartes_faites > 1 ? "s" : ""}${a.machine ? " · " + h(a.machine) : ""}</div>
+    ${a.erreur ? `<div class="petit" style="color:var(--magma)">${h(a.erreur.slice(0, 160))}</div>` : ""}</div>`).join("")}</div></div></div>`);
+  $$(".bloc[data-p]").forEach(b => b.onclick = () => location.hash = "#/agent/" + b.dataset.p);
+}
+async function vueAgent(profil) {
+  const d = await api("/api/agents?profil=" + encodeURIComponent(profil));
+  const a = d.statut || d.agent;
+  const dm = "dm:" + profil;
+  principal(tete(h(d.agent.nom), h(d.agent.titre), `<a href="#/salon/${encodeURIComponent(dm)}"><button class="plein">Message direct</button></a>`) + `<div class="zone"><div class="page">
+    <div class="carte-agent">${hexa(profil, "tg", a.statut)}<div><h1 style="color:${h(d.agent.accent)}">${h(d.agent.nom)}</h1>
+      <div class="clair">${h(STATUTS[a.statut] || a.statut || "")}${a.detail ? ` <span class="petit">· ${h(a.detail)}</span>` : ""}</div>
+      <div class="petit">${h((d.agent.casquettes || []).join(" · "))}</div></div></div>
+    <h3>Ses cartes</h3>
+    <table><tr><th>Carte</th><th>État</th><th>Mission</th><th>Créée</th><th>Essais</th></tr>${d.cartes.map(c => `<tr class="clic" data-u="#/fil/${h(c.id)}">
+      <td>${h(c.title)}</td><td><span class="etat ${h(c.status)}">${h(MOTS[c.status] || c.status)}</span></td>
+      <td class="petit">${c.mission ? h(c.mission) : "hors Atelier"}</td><td class="petit">${jour(c.created_at)}</td><td>${c.sessions}</td></tr>`).join("") || `<tr><td colspan=5 class="petit">Aucune carte.</td></tr>`}</table>
+    <h3>Ses autres conversations (Discord, tâches planifiées)</h3>
+    <table><tr><th>Titre</th><th>Où</th><th>Début</th><th>Messages</th><th>Outils</th></tr>${d.sessions.map(s => `<tr class="clic" data-u="#/fil/session:${h(profil)}:${h(s.id)}">
+      <td>${h(s.title || s.id)}</td><td class="petit">${h(s.source)}</td><td class="petit">${jour(s.started_at)}</td><td>${s.message_count}</td><td>${s.tool_call_count}</td></tr>`).join("")}</table></div></div>`);
+  $$("tr[data-u]").forEach(r => r.onclick = () => location.hash = r.dataset.u);
+}
+
+// ================================================================== FIL D'UN AGENT
+let filCourant = null;
+async function vueFil(arg, garder) {
+  if (!arg) { location.hash = "#/equipe"; return; }
+  filCourant = arg;
+  let d;
+  try {
+    if (arg.startsWith("session:")) { const [, p, id] = arg.split(":"); d = await api(`/api/session?profil=${encodeURIComponent(p)}&id=${encodeURIComponent(id)}`); }
+    else d = await api("/api/taches/" + encodeURIComponent(arg));
+  } catch (e) { principal(tete("Fil") + `<div class="vide"><p>${h(e.message)}</p></div>`); return; }
+  if (filCourant !== arg || S.vue !== "fil") return;
+  const t = d.carte;
+  const ancien = $("#zone"), y = ancien ? ancien.scrollTop : 0, bas = ancien && ancien.scrollHeight - ancien.scrollTop - ancien.clientHeight < 140;
+  const ouverts = new Set($$("#zone details[open][data-k]").map(x => x.dataset.k));
+  let html = "", actions = "";
+  if (t) {
+    const a = [];
+    if (t.status === "blocked") a.push(`<button class="plein" id="fRepondre">Répondre</button>`);
+    if (["running","blocked","todo"].includes(t.status)) a.push(`<button id="fRelancer">${t.status === "running" ? "Relancer l'essai" : "Relancer"}</button>`);
+    if (t.status !== "done" && t.status !== "archived") a.push(`<button id="fConsigne">Consigne</button>`, `<select id="fReass" aria-label="Réassigner"><option value="">Confier à…</option>${S.equipe.filter(x => x.profil !== t.assignee).map(x => `<option value="${h(x.profil)}">${h(x.nom)}</option>`).join("")}</select>`, `<button class="alerte" id="fAnnuler">Annuler</button>`);
+    actions = a.join("");
+    html += `<div class="carte-agent" style="margin-bottom:8px">${hexa(t.assignee, "g")}<div style="min-width:0"><h1>${h(t.title)}</h1>
+      <div class="petit">${h(t.agent.nom)} · ${h(t.agent.titre)} · <span class="mono">${h(t.id)}</span> · <span class="etat ${h(t.status)}">${h(MOTS[t.status] || t.status)}</span>
+      ${d.mission ? ` · <a href="#/graphe/${h(d.mission)}">graphe de la mission</a>` : ""}${t.createur ? ` · confiée par <a href="#/fil/${h(t.createur)}">${h(t.createur)}</a>` : t.created_by ? ` · créée par ${h(t.created_by)}` : ""}</div></div></div>`;
+    if (t.parents.length || t.enfants.length) html += `<div class="petit" style="margin-bottom:10px">${t.parents.length ? "Attend : " + t.parents.map(p => `<a href="#/fil/${h(p)}">${h(p)}</a>`).join(", ") : ""} ${t.enfants.length ? " · Débloque : " + t.enfants.map(p => `<a href="#/fil/${h(p)}">${h(p)}</a>`).join(", ") : ""}</div>`;
+    html += `<details class="repli" data-k="corps" ${ouverts.has("corps") ? "open" : ""}><summary>Ce qui lui a été confié</summary><pre class="bloc-code">${h(t.corps || "")}</pre></details>`;
+    if (d.essais.length) html += `<table style="margin:10px 0"><tr><th>Essai</th><th>Début</th><th>Durée</th><th>Issue</th><th>IA pendant l'essai</th></tr>${d.essais.map(r => `<tr><td class="mono">#${r.id}</td>
+      <td class="petit">${jour(r.started_at)}</td><td>${duree((r.ended_at || Date.now()/1000) - r.started_at)}</td><td><span class="etat ${r.outcome === "completed" ? "done" : r.outcome ? "echec" : "running"}">${h(r.outcome || "en cours")}</span>${r.error ? `<div class="petit" style="color:var(--magma)">${h(r.error.slice(0, 200))}</div>` : ""}</td>
+      <td class="petit">${r.ressources && r.ressources.demandes_relais ? `${r.ressources.demandes_relais} demande(s) · ${Object.entries(r.ressources.par_serveur).map(([k, v]) => h(k) + " ×" + v).join(", ")} · calcul ${duree(r.ressources.duree_ia_s)} · file ${duree(r.ressources.attente_s)}` : "—"}</td></tr>`).join("")}</table>`;
+  }
+  if (!d.sessions.length) html += `<p class="petit">Pas encore de conversation enregistrée : l'agent n'a pas démarré cette carte.</p>`;
+  for (const s of d.sessions) {
+    const info = s.session || {};
+    html += `<h3>Essai ${s.run ? "#" + s.run : ""} · ${h(s.agent.nom)} · ${jour(info.started_at)} · ${h(info.model || "")} · ${info.message_count ?? "?"} messages, ${info.tool_call_count ?? "?"} outils
+      ${info.ended_at ? "· fini" : info.last_activity_description ? `· <span class="travaille" style="display:inline-flex"><span class="pouls"></span>${h(info.last_activity_description)}</span>` : ""}</h3>`;
+    const resultats = {}; s.messages.filter(x => x.role === "tool").forEach(x => resultats[x.appel] = x);
+    let premier = true;
+    for (const x of s.messages) {
+      if (x.role === "user") {
+        html += `<details class="repli" data-k="u${x.id}" ${ouverts.has("u" + x.id) ? "open" : ""}><summary>${premier ? "Contexte de départ" : "Message reçu en cours de travail"} · ${heure(x.ts)}</summary><pre class="bloc-code">${h(x.texte)}</pre></details>`;
+        premier = false;
+      } else if (x.role === "assistant") {
+        if (x.reflexion) html += `<details class="repli" data-k="r${x.id}" ${ouverts.has("r" + x.id) ? "open" : ""}><summary>Réflexion brute du modèle · ${heure(x.ts)}</summary><pre class="bloc-code">${h(x.reflexion)}</pre></details>`;
+        if (x.texte && x.texte.trim()) html += `<div class="msg tete-grp" style="grid-template-columns:52px 1fr"><div class="gauche">${hexa(s.profil, "p")}</div><div><div class="qui"><b style="color:${h(accent(s.profil))}">${h(s.agent.nom)}</b><span class="t">${heure(x.ts)}</span></div><div class="texte">${md(x.texte)}</div></div></div>`;
+        for (const ap of x.appels) {
+          const r = resultats[ap.id];
+          const err = r && /^\s*(\{"error"|error|erreur|traceback)/i.test(r.texte || "");
+          const etat = !r ? `<span class="etat running">en cours</span>` : err ? `<span class="etat echec">erreur</span>` : `<span class="etat done">${duree(r.ts - x.ts)}</span>`;
+          html += `<details class="outil ${err ? "erreur" : ""}" data-k="o${ap.id}" ${ouverts.has("o" + ap.id) ? "open" : ""}><summary><span class="nomo">${h(ap.outil)}</span>
+            <span class="petit" style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${h(resumeArgs(ap.arguments))}</span><span class="petit">${heure(x.ts)}</span>${etat}</summary>
+            <div class="contenu"><div class="petit">Arguments (sans secrets)</div><pre class="bloc-code">${h(typeof ap.arguments === "string" ? ap.arguments : JSON.stringify(ap.arguments, null, 2))}</pre>
+            ${r ? `<div class="petit">Résultat · ${heure(r.ts)}</div><pre class="bloc-code">${h(r.texte)}</pre>` : ""}</div></details>`;
+        }
+      }
+    }
+  }
+  if (d.commentaires && d.commentaires.length) html += `<h3>Commentaires de la carte</h3>` + d.commentaires.map(c => `<div class="msg tete-grp" style="grid-template-columns:52px 1fr"><div class="gauche">${hexa(c.author, "p")}</div><div><div class="qui"><b>${h(nomAgent(c.author))}</b><span class="t">${jour(c.created_at)}</span></div><div class="texte">${md(c.body)}</div></div></div>`).join("");
+  if (t && t.resultat) html += `<h3>Résultat transmis</h3><div class="bloc texte">${md(t.resultat)}</div>`;
+  principal(tete(t ? "Fil de " + h(t.agent.nom) : "Conversation", t ? h(t.title) : "", actions) + `<div class="zone" id="zone"><div class="page">${html}</div></div>`);
+  const z = $("#zone"); z.scrollTop = garder ? (bas ? z.scrollHeight : y) : 0;
+  if (t) brancherActionsCarte(t);
+  S.ecouteurs.clear();
+  let tempo;
+  S.ecouteurs.add(e => { if (e.tache_id === arg || (!t && e.session_id)) { clearTimeout(tempo); tempo = setTimeout(() => vueFil(arg, true), 300); } });
+}
+function resumeArgs(a) {
+  if (!a || typeof a !== "object") return String(a || "");
+  return Object.entries(a).slice(0, 3).map(([k, v]) => `${k}=${typeof v === "string" ? v.slice(0, 70) : JSON.stringify(v).slice(0, 70)}`).join("  ");
+}
+function brancherActionsCarte(t) {
+  const act = async (a, corps, msg) => { try { toast((await api(`/api/taches/${t.id}/${a}`, corps || {})).message || msg); setTimeout(() => vueFil(t.id, true), 600); } catch (e) { toast(e.message); } };
+  $("#fRelancer") && ($("#fRelancer").onclick = async () => { if (t.status === "running" && !await confirmer("Relancer l'essai ?", "L'essai en cours est arrêté puis la carte repart de zéro avec le même agent.", "Relancer", false)) return; act("relancer"); });
+  $("#fAnnuler") && ($("#fAnnuler").onclick = async () => { if (await confirmer("Annuler cette carte ?", "L'agent est arrêté et la carte est archivée dans Hermes.", "Annuler la carte")) act("annuler"); });
+  $("#fReass") && ($("#fReass").onchange = async e => { const p = e.target.value; if (!p) return; if (await confirmer("Confier à " + nomAgent(p) + " ?", "Si la carte tourne, l'essai en cours est arrêté.", "Confier", false)) act("reassigner", {profil: p}); else e.target.value = ""; });
+  const ecrire = (a, titre) => async () => { const x = await ecrireFenetre(titre); if (x) act(a, {texte: x}, "Transmis."); };
+  $("#fConsigne") && ($("#fConsigne").onclick = ecrire("consigne", "Nouvelle consigne pour " + nomAgent(t.assignee)));
+  $("#fRepondre") && ($("#fRepondre").onclick = ecrire("repondre", "Réponse à " + nomAgent(t.assignee)));
+}
+
+// ================================================================== GRAPHE
+async function vueGraphe(mid) {
+  if (!mid) { location.hash = "#/missions"; return; }
+  const m = await api("/api/missions/" + mid);
+  const evs = await api(`/api/evenements?mission=${mid}&importants=1&limite=500`);
+  const g = m.graphe, N = {}; g.noeuds.forEach(n => N[n.id] = n);
+  const prof = {};
+  const calc = (id, vus = new Set()) => { if (prof[id] != null) return prof[id]; if (vus.has(id)) return 0; vus.add(id);
+    const avant = [...g.delegations.filter(e => e.a === id).map(e => e.de), ...g.dependances.filter(e => e.a === id).map(e => e.de)].filter(x => N[x]);
+    return prof[id] = avant.length ? Math.max(...avant.map(x => calc(x, vus))) + 1 : 0; };
+  g.noeuds.forEach(n => calc(n.id));
+  const cols = {}; g.noeuds.forEach(n => (cols[prof[n.id]] ||= []).push(n));
+  const W = 236, H = 78, GX = 70, GY = 22, pos = {};
+  let maxY = 0;
+  Object.entries(cols).forEach(([c, l]) => l.forEach((n, i) => { pos[n.id] = {x: 20 + c * (W + GX), y: 20 + i * (H + GY)}; maxY = Math.max(maxY, pos[n.id].y + H); }));
+  const largeur = 40 + (Math.max(0, ...Object.keys(cols).map(Number)) + 1) * (W + GX);
+  const couleur = s => ({running: "#a3c26e", done: "#7f9a52", blocked: "#ef8547", todo: "#86b4c6", ready: "#86b4c6", archived: "#4b545a", triage: "#ef8547"}[s] || "#879196");
+  const fleche = (a, b, cls) => { const p = pos[a], q = pos[b]; if (!p || !q) return "";
+    const x1 = p.x + W, y1 = p.y + H / 2, x2 = q.x, y2 = q.y + H / 2, mx = (x1 + x2) / 2;
+    return `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2 - 6},${y2}" fill="none" stroke="${cls === "dep" ? "#4b545a" : "#a3c26e"}" stroke-width="1.6" ${cls === "dep" ? 'stroke-dasharray="5 4"' : ""} marker-end="url(#pointe${cls})"/>`; };
+  const svg = `<svg width="${largeur}" height="${maxY + 30}" style="max-width:none">
+    <defs><marker id="pointedel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#a3c26e"/></marker>
+    <marker id="pointedep" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#4b545a"/></marker></defs>
+    ${g.delegations.map(e => fleche(e.de, e.a, "del")).join("")}${g.dependances.map(e => fleche(e.de, e.a, "dep")).join("")}
+    ${g.noeuds.map(n => { const p = pos[n.id]; return `<g class="noeud" data-id="${n.id}" transform="translate(${p.x},${p.y})">
+      <rect width="${W}" height="${H}" rx="10" fill="#1b1f22" stroke="${couleur(n.status)}" stroke-width="${n.status === "running" ? 2 : 1}"/>
+      <rect width="4" height="${H - 20}" y="10" rx="2" fill="${h(n.agent.accent || "#86b4c6")}"/>
+      <text x="16" y="22" fill="#e6e3da" font-size="13.5" font-weight="600">${h(n.agent.nom)}</text>
+      <text x="${W - 12}" y="22" fill="${couleur(n.status)}" font-size="11.5" text-anchor="end">${h(MOTS[n.status] || n.status)}</text>
+      <text x="16" y="44" fill="#b5bcbf" font-size="12">${h(n.title.length > 34 ? n.title.slice(0, 33) + "…" : n.title)}</text>
+      <text x="16" y="64" fill="#879196" font-size="11">${n.essais} essai${n.essais > 1 ? "s" : ""}${n.attend.length ? " · attend " + n.attend.length + " carte(s)" : ""}${n.last_failure_error ? " · erreur" : ""}</text></g>`; }).join("")}</svg>`;
+  principal(tete(h(m.titre), "Qui a confié quoi à qui", `<span class="etat ${m.etat}">${h(MOTS[m.etat] || m.etat)}</span><a href="#/missions/${h(m.conv_id)}"><button class="nu">Conversation</button></a>`) + `<div class="zone"><div class="page">
+    <p class="intro">Trait plein : délégation (qui a créé la carte). Pointillé : dépendance (la carte attend la fin de l'autre). Clique une carte pour voir le travail de l'agent.</p>
+    <div style="overflow-x:auto;border:1px solid #2b3236;border-radius:12px;background:var(--roche);padding:6px">${g.noeuds.length ? svg : "<p class='petit' style='padding:12px'>Pas encore de carte.</p>"}</div>
+    <h3>Chronologie</h3><div>${evs.map(ligneEv).join("") || "<p class=petit>Rien encore.</p>"}</div></div></div>`);
+  $$(".noeud").forEach(n => n.onclick = () => location.hash = "#/fil/" + n.dataset.id);
+  let tempo; S.ecouteurs.add(e => { if (e.mission_id === mid) { clearTimeout(tempo); tempo = setTimeout(() => S.vue === "graphe" && vueGraphe(mid), 400); } });
+}
+
+// ================================================================== SUIVI
+async function vueActivite() {
+  const f = S.filtreAct || {agent: "", type: "", tout: false}; S.filtreAct = f;
+  const q = new URLSearchParams({limite: 300}); if (f.agent) q.set("agent", f.agent); if (f.type) q.set("type", f.type); if (!f.tout) q.set("importants", "1");
+  const evs = await api("/api/evenements?" + q);
+  const types = ["delegation","carte_creee","demarrage","outil","resultat","message","commentaire","terminee","bloquee","echec","reprise","controle","mission","notification"];
+  principal(tete("Activité en direct", "Tout ce que font les agents, au fil de l'eau") + `<div class="zone"><div class="page"><div class="ligne" style="margin-bottom:12px">
+    <select id="aAg"><option value="">Tous les agents</option>${S.equipe.map(a => `<option value="${h(a.profil)}" ${f.agent === a.profil ? "selected" : ""}>${h(a.nom)}</option>`).join("")}<option value="fondateur" ${f.agent === "fondateur" ? "selected" : ""}>Toi (contrôles)</option></select>
+    <select id="aTy"><option value="">Tous les types</option>${types.map(t => `<option ${f.type === t ? "selected" : ""}>${t}</option>`).join("")}</select>
+    <label class="petit"><input type="checkbox" id="aTout" ${f.tout ? "checked" : ""}> avec les détails (outils, messages)</label></div>
+    <div id="listeAct">${evs.reverse().map(ligneActivite).join("") || "<p class=petit>Rien.</p>"}</div></div></div>`);
+  $("#aAg").onchange = e => { f.agent = e.target.value; vueActivite(); };
+  $("#aTy").onchange = e => { f.type = e.target.value; vueActivite(); };
+  $("#aTout").onchange = e => { f.tout = e.target.checked; vueActivite(); };
+  const detail = new Set(["resultat","reflexion","outil","message","consigne","fil_principal"]);
+  S.ecouteurs.add(e => { if ((f.agent && e.agent !== f.agent) || (f.type && e.type !== f.type) || (!f.tout && detail.has(e.type))) return;
+    const l = $("#listeAct"); if (l) l.insertAdjacentHTML("afterbegin", ligneActivite(e)); });
+}
+function ligneActivite(e) {
+  return `<div class="ev ${h(e.type)}" style="border-bottom:1px solid #2b3236;padding:7px 0"><span class="h">${jour(e.ts)}</span>
+    <span style="flex:1">${e.agent ? `<b style="color:${h(accent(e.agent))}">${h(nomAgent(e.agent))}</b> ` : ""}<span class="r">${h(e.resume)}</span>
+    ${e.tache_id ? ` <a href="#/fil/${h(e.tache_id)}">fil</a>` : ""}${e.conv_id ? ` · <a href="#/missions/${h(e.conv_id)}">mission</a>` : ""}</span></div>`;
+}
+async function vueTaches() {
+  const l = await api("/api/taches");
+  const grp = [["running","En cours"],["blocked","T'attendent (réponse ou validation)"],["ready","Prêtes, en file"],["todo","Attendent une autre carte"],["triage","Mises de côté par Hermes"],["review","En relecture"],["done","Finies"]];
+  let html = `<p class="intro">Toutes les cartes du kanban de Hermes, y compris celles lancées depuis Discord ou en réunion.</p>`;
+  for (const [k, n] of grp) {
+    const x = l.filter(t => t.status === k).slice(0, k === "done" ? 30 : 200); if (!x.length) continue;
+    html += `<h3>${n} · ${x.length}</h3><table><tr><th>Carte</th><th>Agent</th><th>Mission</th><th>Pourquoi elle attend</th><th>Essais</th><th>Créée</th></tr>
+      ${x.map(t => `<tr class="clic" data-u="#/fil/${h(t.id)}"><td>${h(t.title)}${t.last_failure_error ? `<div class="petit" style="color:var(--magma)">${h(t.last_failure_error.slice(0, 140))}</div>` : ""}</td>
+      <td style="color:${h(accent(t.assignee))}">${h(t.agent.nom)}</td><td class="petit">${t.mission_titre ? h(t.mission_titre) : "hors Atelier"}</td>
+      <td class="petit">${t.status === "todo" && t.attend.length ? "attend « " + t.attend.map(h).join(" », « ") + " »" : t.status === "ready" ? "le répartiteur va la lancer" : t.status === "blocked" ? "attend une réponse de ta part" : ""}</td>
+      <td>${t.essais}</td><td class="petit">${jour(t.created_at)}</td></tr>`).join("")}</table>`;
+  }
+  principal(tete("Tâches de Hermes") + `<div class="zone"><div class="page">${html}</div></div>`);
+  $$("tr[data-u]").forEach(r => r.onclick = () => location.hash = r.dataset.u);
+  let tempo; S.ecouteurs.add(e => { if (["carte_creee","delegation","demarrage","terminee","bloquee","echec","reprise","archivee"].includes(e.type)) { clearTimeout(tempo); tempo = setTimeout(() => S.vue === "taches" && vueTaches(), 400); } });
+}
+async function vueValidations() {
+  const l = await api("/api/validations");
+  const bloquees = (await api("/api/taches")).filter(t => t.status === "blocked");
+  principal(tete("Validations", "Rien ne part à l'extérieur sans ton accord") + `<div class="zone"><div class="page">
+    <div class="bandeau calme petit clair">Une validation porte sur le contenu exact montré ici. Si l'agent change le contenu ou les destinataires, il faudra valider de nouveau. Le code est redemandé à chaque fois. Les candidatures de Job Hunter gardent en plus leur propre code d'envoi.</div>
+    ${l.map(v => `<div class="bloc" style="margin-bottom:12px;${v.etat === "attente" ? "border-color:#6a3a22" : ""}"><div class="ligne" style="justify-content:space-between">
+      <h4>${h(v.titre)}</h4><span class="etat ${v.etat === "attente" ? "attente" : v.etat === "approuvee" ? "terminee" : v.etat === "refusee" ? "erreur" : "annulee"}">${h({attente: "à valider", approuvee: "approuvée", refusee: "refusée", perimee: "périmée"}[v.etat] || v.etat)}</span></div>
+      <div class="petit">Demandée par ${h(nomAgent(v.agent))} · ${jour(v.ts)} · <a href="#/fil/${h(v.tache_id)}">fil</a>${v.conv_id ? ` · <a href="#/missions/${h(v.conv_id)}">mission</a>` : ""}</div>
+      ${v.destinataires ? `<div style="margin-top:8px"><b>Destinataires :</b> ${h(v.destinataires)}</div>` : ""}
+      <pre class="bloc-code">${h(v.contenu)}</pre><div class="petit mono">empreinte ${h(v.empreinte.slice(0, 16))}…</div>
+      ${v.etat === "attente" ? `<div class="ligne" style="margin-top:10px"><input placeholder="Note (facultatif)" id="note${v.id}" style="flex:1"><button class="alerte" data-dec="refuser" data-id="${v.id}">Refuser</button><button class="plein" data-dec="approuver" data-id="${v.id}">Approuver ce contenu</button></div>`
+        : v.decide_ts ? `<div class="petit">Décidé le ${jour(v.decide_ts)} par ${h(v.decide_par || "")}${v.note ? " · " + h(v.note) : ""}</div>` : v.note ? `<div class="petit">${h(v.note)}</div>` : ""}</div>`).join("") || `<p class="petit">Aucune validation demandée pour l'instant.</p>`}
+    ${bloquees.length ? `<h3>Cartes qui attendent ta réponse</h3>` + bloquees.map(t => `<div class="ev"><span class="r" style="flex:1"><b style="color:${h(accent(t.assignee))}">${h(t.agent.nom)}</b> · ${h(t.title)}</span> <a href="#/fil/${h(t.id)}">ouvrir et répondre</a></div>`).join("") : ""}</div></div>`);
+  $$("[data-dec]").forEach(b => b.onclick = async () => {
+    const pin = await demanderCode(b.dataset.dec === "approuver" ? "Approuver ce contenu" : "Refuser", "Tape le code du cluster pour confirmer.");
+    if (pin === null) return;
+    try { const r = await api(`/api/validations/${b.dataset.id}/${b.dataset.dec}`, {pin, note: $("#note" + b.dataset.id).value}); toast(r.etat === "approuvee" ? "Approuvé." : "Refusé."); vueValidations(); chargerEtat(); }
+    catch (e) { toast(e.message); vueValidations(); }
+  });
+  S.ecouteurs.add(e => { if (e.type === "notification" || e.type === "bloquee") setTimeout(() => ["validations","suivi"].includes(S.vue) && vueValidations(), 800); });
+}
+async function vueHistorique() {
+  principal(tete("Historique et recherche") + `<div class="zone"><div class="page"><input id="hq" placeholder="Chercher dans les missions, les messages et l'activité des agents" style="width:100%;max-width:720px">
+    <div id="hres" style="margin-top:14px"></div></div></div>`);
+  const charger = async () => {
+    const q = $("#hq").value.trim();
+    if (!q) {
+      const l = await api("/api/conversations");
+      $("#hres").innerHTML = `<table><tr><th>Mission</th><th>Projet</th><th>État</th><th>Dernière activité</th><th></th></tr>${l.map(c => `<tr><td><a href="#/missions/${h(c.id)}">${h(c.titre)}</a></td><td class="petit">${h(c.projet || "")}</td>
+        <td><span class="etat ${h(c.etat)}">${h(MOTS[c.etat] || c.etat || "")}</span></td><td class="petit">${jour(c.maj)}</td><td><button class="nu" data-sup="${h(c.id)}">Supprimer</button></td></tr>`).join("")}</table>`;
+      $$("[data-sup]").forEach(b => b.onclick = () => supprimerConv(l.find(c => c.id === b.dataset.sup)).then(charger));
+      return;
+    }
+    const r = await api("/api/recherche?q=" + encodeURIComponent(q));
+    $("#hres").innerHTML = `<h3>Missions</h3>${r.conversations.map(c => `<a class="item" href="#/missions/${h(c.id)}"><span class="n">${h(c.titre)}</span></a>`).join("") || "<p class=petit>Aucune.</p>"}
+      <h3>Messages</h3>${r.messages.map(m => `<div class="ev"><span class="h">${jour(m.ts)}</span><a href="#/missions/${h(m.conv_id)}">${h(m.texte)}</a></div>`).join("") || "<p class=petit>Aucun.</p>"}
+      <h3>Activité des agents</h3>${r.evenements.map(ligneActivite).join("") || "<p class=petit>Rien.</p>"}`;
+  };
+  let tempo; $("#hq").oninput = () => { clearTimeout(tempo); tempo = setTimeout(charger, 300); };
+  charger();
+}
+
+// ================================================================== CLUSTER
+async function vueCluster() {
+  await chargerCluster();
+  const d = S.cluster, c = d.etat || {};
+  if (c.erreur) { principal(tete("Les machines") + `<div class="zone"><div class="page"><div class="bandeau">${h(c.erreur)}</div></div></div>`); return; }
+  const jg = (v, max, txt) => max ? `<div class="petit clair">${txt}</div><div class="jauge"><i style="width:${Math.min(100, 100 * v / max)}%"></i></div>` : "";
+  const srv = Object.entries(c.serveurs || {}).map(([k, s]) => { const m = s.machine || {};
+    return `<div class="bloc"><div class="ligne" style="justify-content:space-between"><h4>${h(s.nom)}</h4><span class="etat ${s.en_ligne ? "terminee" : "annulee"}">${s.en_ligne ? "IA en ligne" : "IA arrêtée"}</span></div>
+      <div class="petit" style="margin-bottom:8px">${h(s.role)}</div>
+      ${m.ram_totale_mo ? jg(m.ram_totale_mo - m.ram_libre_mo, m.ram_totale_mo, `Mémoire vive : ${Math.round(m.ram_libre_mo / 1024)} Go libres sur ${Math.round(m.ram_totale_mo / 1024)}`) : ""}
+      ${m.vram_totale_mo ? jg(m.vram_utilisee_mo, m.vram_totale_mo, `Carte graphique : ${(m.vram_utilisee_mo / 1024).toFixed(1)} / ${Math.round(m.vram_totale_mo / 1024)} Go`) : ""}
+      ${m.charge_gpu != null ? jg(m.charge_gpu, 100, `Charge de la carte : ${m.charge_gpu} %`) : ""}
+      ${m.temp_gpu ? `<div class="petit">Température : ${Math.round(m.temp_gpu)} °C</div>` : ""}
+      ${s.charges && s.charges.length ? `<div class="petit">Modèle chargé : ${h(s.charges.map(x => x.nom || x.name || x).join(", "))}</div>` : ""}
+      ${s.erreur && !s.en_ligne ? `<div class="petit">${h(s.erreur)}</div>` : ""}<div class="petit">Demandes en cours : ${s.requetes_en_cours ?? 0}</div></div>`; }).join("");
+  const fz = c.fusion || {}, auto = (c.auto || {}).amd || {};
+  principal(tete("Les machines", h(d.machine || "")) + `<div class="zone"><div class="page">
+    <div class="grille">${srv}
+      <div class="bloc"><h4>Partage de PC-AMD</h4><div class="petit clair">Mode : <b>${c.mode === "prete" ? "prêté à l'IA" : "repris pour toi"}</b> (${h(c.mode_par || "")}, ${jour(c.mode_depuis)})</div>
+        <div class="petit">Mode automatique : ${auto.actif === false ? "en pause" : auto.vu_a ? "actif" : "pas de nouvelles"}${auto.jeu ? " · jeu détecté : " + h(auto.jeu) : ""}</div>
+        <div class="petit">Fusion des deux cartes : ${h(fz.etat || "non")}${fz.en_ligne === false ? " · ne répond pas" : ""}</div>
+        <p class="petit">Pour prêter ou reprendre PC-AMD, utilise la <a href="${location.protocol}//${location.hostname}:11500/" target="_blank" rel="noopener">page du cluster</a>.</p></div>
+      <div class="bloc"><h4>Alertes</h4>${(c.alertes || []).map(a => `<div class="petit" style="color:var(--magma)">${h(a.message)}</div>`).join("") || "<div class='petit'>Aucune.</div>"}</div></div>
+    <h3>Dernières demandes d'IA</h3><table><tr><th>Heure</th><th>Serveur</th><th>Modèle</th><th>File</th><th>Calcul</th><th>Pourquoi</th></tr>
+    ${(c.journal || []).slice(0, 15).map(j => `<tr><td class="mono">${h(j.heure || "")}</td><td>${h(j.serveur || j.evenement || "")}</td><td class="petit">${h(j.modele || "")}</td><td>${j.attente_s != null ? duree(j.attente_s) : ""}</td><td>${j.duree_s != null ? duree(j.duree_s) : ""}</td><td class="petit">${h(j.resultat || "")}</td></tr>`).join("")}</table></div></div>`);
+}
+
+// ================================================================== notifications
+$("#btnNotifs").onclick = async e => {
+  e.preventDefault();
+  const c = $("#calque");
+  if (c.innerHTML) { c.innerHTML = ""; return; }
+  const l = await api("/api/notifications");
+  c.innerHTML = `<div class="notifs" role="dialog" aria-label="Notifications"><div class="ligne" style="justify-content:space-between;padding:4px 6px 8px"><b style="font-family:var(--titre)">Notifications</b><button class="nu" id="toutLu">Tout marquer comme lu</button></div>
+    ${l.map(n => `<div class="notif ${n.lue ? "" : "nonlue"}" data-conv="${h(n.conv_id || "")}" data-tache="${h(n.tache_id || "")}"><div><b>${h(n.titre)}</b></div><div class="petit clair">${h(n.texte || "")}</div><div class="petit">${jour(n.ts)}</div></div>`).join("") || "<p class='petit' style='padding:8px'>Rien de nouveau.</p>"}</div>`;
+  $("#toutLu").onclick = async () => { await api("/api/notifications", {}); c.innerHTML = ""; chargerEtat(); };
+  $$(".notif", c).forEach(n => n.onclick = () => { c.innerHTML = ""; location.hash = n.dataset.conv ? "#/missions/" + n.dataset.conv : n.dataset.tache ? "#/fil/" + n.dataset.tache : "#/activite"; });
+};
+document.addEventListener("click", e => { const c = $("#calque"); if (c.innerHTML && !c.contains(e.target) && !e.target.closest("#btnNotifs")) c.innerHTML = ""; });
+
+// ================================================================== démarrage
+async function demarrer() {
+  const moi = await (await fetch("/api/moi")).json();
+  if (!moi.connecte) return demanderConnexion();
+  await chargerEtat();
+  S.dernier = S.etat.dernier_evenement || 0;
+  await Promise.all([chargerEquipe(), chargerSalons(), chargerCluster(), chargerConversations()]);
+  ouvrirFlux();
+  router();
+}
+demarrer();
+</script>
+</body>
+</html>
