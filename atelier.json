@@ -1,0 +1,10 @@
+{
+  "ecoute": {"hote": "0.0.0.0", "port": 11600},
+  "liens": [
+    {"nom": "Job Hunter (PC-AMD)", "url": "http://192.168.1.20:8000/"},
+    {"nom": "Page du cluster", "url": "http://192.168.1.10:11500/"}
+  ],
+  "duree_appareil_jours": 30,
+  "duree_max_carte": "2h",
+  "jours_relus_au_demarrage": 3
+}

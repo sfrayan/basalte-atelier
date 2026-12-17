@@ -1,0 +1,20 @@
+# Secrets : jamais dans le dépôt
+.env
+*.env
+*.pem
+*.key
+*token*.txt
+*.cookie
+
+# Généré, ou propre à une machine
+__pycache__/
+*.pyc
+.ruff_cache/
+venv/
+.venv/
+modeles/
+journaux/
+*.log
+etat.json
+etat-discord.json
+invitations.txt

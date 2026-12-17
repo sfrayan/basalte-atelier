@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier · Basalte</title>
+<style>
+:root{
+  --fond:#0b0f16;--panneau:#111722;--panneau2:#151c29;--bord:#222b3a;--bord2:#2c3749;
+  --texte:#dce5f0;--doux:#93a0b4;--pale:#66738a;--accent:#7aa2ff;--violet:#a68bff;--cyan:#4fd6ff;
+  --vert:#4cc38a;--orange:#f0a35a;--rouge:#ef6b6b;--jaune:#e6c55c;
+  --rayon:8px;--mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--fond);color:var(--texte);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+a{color:var(--accent);text-decoration:none}
+button{font:inherit;color:inherit;background:var(--panneau2);border:1px solid var(--bord2);border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primaire{background:#2b4a8f;border-color:#3d63b8}
+button.danger{border-color:#6b2f35;color:#ffb3b3}
+button.fantome{background:none;border-color:transparent;color:var(--doux)}
+button.fantome:hover{color:var(--texte);border-color:var(--bord2)}
+button:disabled{opacity:.45;cursor:default}
+input,textarea,select{font:inherit;color:var(--texte);background:#0d121b;border:1px solid var(--bord2);border-radius:6px;padding:7px 9px}
+textarea{resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+.app{display:grid;grid-template-rows:46px 1fr;height:100vh}
+header.haut{display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid var(--bord);background:#0d121a}
+.logo{font-weight:600;letter-spacing:.3px;white-space:nowrap}
+.logo span{color:var(--violet)}
+nav.vues{display:flex;gap:2px;overflow-x:auto;flex:1}
+nav.vues a{padding:6px 10px;border-radius:6px;color:var(--doux);white-space:nowrap;position:relative}
+nav.vues a:hover{color:var(--texte);background:var(--panneau)}
+nav.vues a.actif{color:var(--texte);background:var(--panneau2)}
+.pastille{display:inline-block;min-width:17px;padding:0 5px;border-radius:9px;background:var(--rouge);color:#fff;font-size:11px;text-align:center;margin-left:4px;line-height:17px}
+.direct{display:flex;align-items:center;gap:6px;color:var(--doux);font-size:12px;white-space:nowrap}
+.point{width:8px;height:8px;border-radius:50%;background:var(--pale);display:inline-block}
+.point.vert{background:var(--vert);box-shadow:0 0 6px var(--vert)}
+.point.orange{background:var(--orange)}.point.rouge{background:var(--rouge)}
+main{min-height:0;overflow:hidden}
+.espace{display:grid;grid-template-columns:260px 1fr 300px;height:100%}
+.colonne{min-height:0;overflow-y:auto;border-right:1px solid var(--bord)}
+.colonne.droite{border-right:none;border-left:1px solid var(--bord)}
+.gauche{padding:12px}
+.gauche h4,.droite h4{margin:16px 4px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--pale);font-weight:600}
+.conv{display:block;padding:7px 9px;border-radius:6px;color:var(--texte);margin-bottom:1px;cursor:pointer}
+.conv:hover{background:var(--panneau)}
+.conv.actif{background:var(--panneau2)}
+.conv .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.conv .m{font-size:11px;color:var(--pale)}
+.etat{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--bord2);color:var(--doux);white-space:nowrap}
+.etat.en_cours,.etat.running{color:var(--cyan);border-color:#1f5a6b}
+.etat.attente,.etat.blocked{color:var(--orange);border-color:#6b4a25}
+.etat.pause{color:var(--jaune);border-color:#6b5c25}
+.etat.erreur,.etat.triage,.etat.echec{color:var(--rouge);border-color:#6b2f35}
+.etat.terminee,.etat.done{color:var(--vert);border-color:#24583e}
+.etat.annulee,.etat.archived{color:var(--pale)}
+.etat.ready,.etat.todo{color:var(--violet);border-color:#45397a}
+.centre{display:flex;flex-direction:column;min-height:0}
+.entete{padding:12px 18px;border-bottom:1px solid var(--bord);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.entete h2{margin:0;font-size:16px;font-weight:600;flex:1;min-width:200px}
+.fil{flex:1;overflow-y:auto;padding:18px 18px 8px}
+.fil .vide{color:var(--doux);text-align:center;margin-top:12vh}
+.msg{display:flex;gap:10px;margin:0 auto 16px;max-width:860px}
+.msg .av{width:30px;height:30px;border-radius:50%;flex:none;background:#1b2333;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--doux)}
+.msg .corps{flex:1;min-width:0}
+.msg .qui{font-size:12px;color:var(--doux);margin-bottom:2px}
+.msg .qui b{color:var(--texte)}
+.bulle{background:var(--panneau);border:1px solid var(--bord);border-radius:var(--rayon);padding:9px 12px;overflow-wrap:anywhere}
+.msg.fondateur .bulle{background:#17233a;border-color:#24365a}
+.msg.question .bulle{border-color:#6b4a25;background:#1d1812}
+.msg.systeme{max-width:860px;color:var(--pale);font-size:12px;justify-content:center}
+.bulle p{margin:0 0 6px}.bulle p:last-child{margin:0}
+.bulle code,.mono{font-family:var(--mono);font-size:12.5px}
+.bulle pre,pre.bloc{background:#0b1019;border:1px solid var(--bord);border-radius:6px;padding:8px 10px;overflow-x:auto;font:12px/1.45 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;max-height:420px;overflow-y:auto}
+.etapes{max-width:860px;margin:-6px auto 14px 40px;border-left:2px solid var(--bord2);padding-left:12px}
+.etapes summary{cursor:pointer;color:var(--doux);font-size:12px;list-style:none}
+.etapes summary::-webkit-details-marker{display:none}
+.etapes summary:before{content:"▸ ";color:var(--pale)}
+.etapes[open] summary:before{content:"▾ "}
+.ev{font-size:12.5px;color:var(--doux);padding:3px 0;display:flex;gap:8px;align-items:baseline}
+.ev .h{color:var(--pale);font-family:var(--mono);font-size:11px;flex:none}
+.ev .n{color:var(--texte)}
+.ev.delegation .r,.ev.demarrage .r{color:var(--violet)}
+.ev.terminee .r{color:var(--vert)}.ev.echec .r,.ev.bloquee .r{color:var(--orange)}
+.ev.controle .r{color:var(--jaune)}
+.saisie{border-top:1px solid var(--bord);padding:10px 18px 14px}
+.saisie .boite{max-width:860px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
+.saisie textarea{flex:1;min-height:44px;max-height:220px}
+.saisie .aide{max-width:860px;margin:5px auto 0;font-size:11.5px;color:var(--pale)}
+.droite{padding:10px 12px}
+.agent{display:flex;gap:9px;padding:8px;border-radius:var(--rayon);border:1px solid var(--bord);background:var(--panneau);margin-bottom:7px;cursor:pointer}
+.agent:hover{border-color:var(--bord2)}
+.agent img,.agent .av{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;background:#1b2333}
+.agent .nm{font-weight:600}.agent .rl{font-size:11px;color:var(--pale)}
+.agent .st{font-size:12px;margin-top:2px}
+.agent .dt{font-size:11.5px;color:var(--doux);overflow-wrap:anywhere}
+.st-libre{color:var(--pale)}.st-reflechit,.st-planifie,.st-relit{color:var(--cyan)}.st-outil,.st-cherche{color:var(--violet)}
+.st-delegue{color:var(--accent)}.st-bloque{color:var(--orange)}.st-attend,.st-en_file{color:var(--jaune)}.st-discute,.st-travaille,.st-demarre{color:var(--vert)}
+.anim{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.page{padding:18px 22px;overflow-y:auto;height:100%}
+.page h1{font-size:18px;margin:0 0 14px;font-weight:600}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.carte{background:var(--panneau);border:1px solid var(--bord);border-radius:var(--rayon);padding:12px}
+.carte h3{margin:0 0 6px;font-size:14px}
+.ligne{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.petit{font-size:12px;color:var(--doux)}
+.pale{color:var(--pale)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--bord);vertical-align:top;font-size:13px}
+th{color:var(--pale);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+tr.clic{cursor:pointer}tr.clic:hover td{background:var(--panneau)}
+.outil{border:1px solid var(--bord2);border-radius:var(--rayon);margin:8px 0;background:#0f141e}
+.outil>summary{padding:7px 10px;cursor:pointer;display:flex;gap:8px;align-items:center;list-style:none;font-size:13px}
+.outil>summary::-webkit-details-marker{display:none}
+.outil .nomo{font-family:var(--mono);color:var(--violet)}
+.outil .contenu{padding:0 10px 10px}
+.outil.erreur{border-color:#6b2f35}
+.reflexion{border:1px dashed var(--bord2);border-radius:var(--rayon);margin:8px 0;color:var(--doux)}
+.reflexion>summary{padding:6px 10px;cursor:pointer;font-size:12px}
+.reflexion pre{margin:0 10px 10px}
+.bandeau{background:#1d1812;border:1px solid #6b4a25;border-radius:var(--rayon);padding:10px 12px;margin-bottom:12px}
+.bandeau.bleu{background:#111c2e;border-color:#24365a}
+.voile{position:fixed;inset:0;background:rgba(3,6,10,.72);display:flex;align-items:center;justify-content:center;z-index:50}
+.fenetre{background:var(--panneau);border:1px solid var(--bord2);border-radius:10px;padding:18px;width:min(460px,92vw)}
+.fenetre h3{margin:0 0 10px}
+.notifs{position:absolute;right:12px;top:44px;width:360px;max-height:70vh;overflow-y:auto;background:var(--panneau);border:1px solid var(--bord2);border-radius:10px;z-index:40;padding:6px}
+.notif{padding:8px 10px;border-radius:6px;cursor:pointer}
+.notif:hover{background:var(--panneau2)}
+.notif.nonlue{border-left:3px solid var(--accent)}
+.jauge{height:6px;background:#1b2333;border-radius:3px;overflow:hidden;margin:3px 0 8px}
+.jauge i{display:block;height:100%;background:var(--accent)}
+svg text{font-family:"Segoe UI",system-ui,sans-serif}
+.noeud{cursor:pointer}
+.noeud:hover rect{stroke:var(--accent)}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--panneau2);border:1px solid var(--bord2);padding:9px 14px;border-radius:8px;z-index:60;max-width:80vw}
+.onglets{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.onglets button.actif{border-color:var(--accent);color:var(--texte)}
+@media (max-width:1100px){.espace{grid-template-columns:220px 1fr}.colonne.droite{display:none}}
+@media (max-width:760px){.espace{grid-template-columns:1fr}.colonne.gauche{display:none}.espace.liste .colonne.gauche{display:block}.espace.liste .centre{display:none}}
+.ev.message .parole p{margin:.2em 0}.ev.message .parole{color:var(--texte,#ddd)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="haut">
+    <div class="logo">Basalte <span>Atelier</span></div>
+    <nav class="vues" id="nav"></nav>
+    <div class="direct" title="Flux en direct des événements"><span class="point" id="pointDirect"></span><span id="txtDirect">connexion…</span></div>
+    <button class="fantome" id="btnNotifs" title="Notifications">🔔<span id="nbNotifs"></span></button>
+  </header>
+  <main id="main"></main>
+</div>
+<div id="calqueNotifs"></div>
+<script>
+"use strict";
+// ------------------------------------------------------------------ outils
+const $ = (s, r = document) => r.querySelector(s);
+const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const heure = ts => ts ? new Date(ts * 1000).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit", second:"2-digit"}) : "";
+const jour = ts => ts ? new Date(ts * 1000).toLocaleString("fr-FR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) : "";
+const duree = s => { if (s == null || isNaN(s)) return ""; s = Math.max(0, Math.round(s)); if (s < 60) return s + " s"; if (s < 3600) return Math.floor(s/60) + " min " + (s%60) + " s"; return Math.floor(s/3600) + " h " + Math.floor((s%3600)/60) + " min"; };
+const MOTS = {en_cours:"en cours", attente:"attend ta réponse", pause:"en pause", erreur:"en erreur", terminee:"terminée", annulee:"annulée",
+  running:"en cours", ready:"prête", todo:"en attente", blocked:"bloquée", done:"finie", archived:"archivée", triage:"à trier", review:"en relecture", scheduled:"programmée"};
+const STATUTS = {libre:"Libre", demarre:"Démarre", planifie:"Prépare son plan", reflechit:"Attend le modèle", outil:"Utilise un outil",
+  cherche:"Cherche", delegue:"Délègue", relit:"Vérifie", attend:"Attend une autre carte", en_file:"En file", bloque:"Bloqué", discute:"Sur Discord", travaille:"Travaille"};
+const ACTIFS = new Set(["demarre","planifie","reflechit","outil","cherche","delegue","relit","travaille","discute"]);
+
+function md(texte) {
+  let t = h(texte || "");
+  const blocs = [];
+  t = t.replace(/```[a-z]*\n?([\s\S]*?)```/g, (_, c) => { blocs.push(c); return `\u0000${blocs.length - 1}\u0000`; });
+  t = t.replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>");
+  t = t.split(/\n{2,}/).map(p => "<p>" + p.replace(/\n/g, "<br>") + "</p>").join("");
+  return t.replace(/\u0000(\d+)\u0000/g, (_, i) => `<pre>${blocs[i]}</pre>`);
+}
+function toast(msg, ms = 3500) { const d = document.createElement("div"); d.className = "toast"; d.textContent = msg; document.body.append(d); setTimeout(() => d.remove(), ms); }
+
+async function api(chemin, corps) {
+  const opt = corps === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json", "X-Atelier": "1"}, body: JSON.stringify(corps)};
+  const r = await fetch(chemin, opt);
+  let d = {};
+  try { d = await r.json(); } catch (e) {}
+  if (r.status === 401 && d.connexion) { demanderConnexion(); throw new Error("code demandé"); }
+  if (!r.ok) throw new Error(d.erreur || ("erreur " + r.status));
+  return d;
+}
+function fenetre(html) {
+  const v = document.createElement("div"); v.className = "voile";
+  v.innerHTML = `<div class="fenetre">${html}</div>`;
+  v.addEventListener("click", e => { if (e.target === v) v.remove(); });
+  document.body.append(v); return v;
+}
+function demanderCode(titre, texte) {
+  return new Promise(res => {
+    const v = fenetre(`<h3>${h(titre)}</h3><p class="petit">${h(texte)}</p>
+      <input type="password" id="pinx" inputmode="numeric" autocomplete="off" placeholder="Code" style="width:100%">
+      <div class="ligne" style="justify-content:flex-end;margin-top:12px"><button class="fantome" id="nonx">Annuler</button><button class="primaire" id="ouix">Valider</button></div>`);
+    const fin = val => { v.remove(); res(val); };
+    $("#nonx", v).onclick = () => fin(null);
+    $("#ouix", v).onclick = () => fin($("#pinx", v).value);
+    $("#pinx", v).onkeydown = e => { if (e.key === "Enter") fin($("#pinx", v).value); };
+    $("#pinx", v).focus();
+  });
+}
+function confirmer(titre, texte, bouton = "Confirmer", danger = true) {
+  return new Promise(res => {
+    const v = fenetre(`<h3>${h(titre)}</h3><p>${h(texte)}</p><div class="ligne" style="justify-content:flex-end;margin-top:12px">
+      <button class="fantome" id="nonx">Annuler</button><button class="${danger ? "danger" : "primaire"}" id="ouix">${h(bouton)}</button></div>`);
+    $("#nonx", v).onclick = () => { v.remove(); res(false); };
+    $("#ouix", v).onclick = () => { v.remove(); res(true); };
+  });
+}
+let connexionOuverte = false;
+async function demanderConnexion() {
+  if (connexionOuverte) return; connexionOuverte = true;
+  const v = fenetre(`<h3>Atelier Basalte</h3><p class="petit">Tape le code du cluster (le même que sur la page du cluster). Il est demandé une fois par appareil.</p>
+    <input type="password" id="pinc" inputmode="numeric" autocomplete="off" placeholder="Code" style="width:100%">
+    <input id="nomc" placeholder="Nom de cet appareil (ex. Omen)" style="width:100%;margin-top:8px" value="${h(navigator.platform || "")}">
+    <p id="errc" class="petit" style="color:var(--rouge)"></p>
+    <div class="ligne" style="justify-content:flex-end"><button class="primaire" id="okc">Entrer</button></div>`);
+  const go = async () => {
+    try { await api("/api/connexion", {pin: $("#pinc", v).value, nom: $("#nomc", v).value}); v.remove(); connexionOuverte = false; demarrer(); }
+    catch (e) { $("#errc", v).textContent = e.message; }
+  };
+  $("#okc", v).onclick = go; $("#pinc", v).onkeydown = e => { if (e.key === "Enter") go(); }; $("#pinc", v).focus();
+}
+
+// ------------------------------------------------------------------ état global
+const S = {equipe: [], conversations: [], conv: null, convData: null, etat: {}, dernier: 0, filtre: "", ecouteurs: new Set(), notifs: []};
+const avatar = (profil, cls = "av") => profil && profil !== "fondateur" && profil !== "systeme"
+  ? `<img class="${cls}" src="/portrait/${h(profil)}.png" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'${cls}',textContent:'${h((profil||"?")[0].toUpperCase())}'}))">`
+  : `<div class="${cls}">${profil === "fondateur" ? "Toi" : "•"}</div>`;
+const nomAgent = p => (S.equipe.find(a => a.profil === p) || {}).nom || p || "?";
+
+// ------------------------------------------------------------------ flux en direct (SSE)
+let source = null, majPlanifiee = null;
+function ouvrirFlux() {
+  if (source) source.close();
+  source = new EventSource("/api/flux?depuis=" + S.dernier);
+  source.onopen = () => { $("#pointDirect").className = "point vert"; $("#txtDirect").textContent = "en direct"; };
+  source.onerror = () => { $("#pointDirect").className = "point orange"; $("#txtDirect").textContent = "reconnexion…"; };
+  source.addEventListener("ev", m => {
+    const e = JSON.parse(m.data);
+    S.dernier = Math.max(S.dernier, e.id);
+    S.ecouteurs.forEach(f => { try { f(e); } catch (err) { console.error(err); } });
+    planifierMaj();
+  });
+}
+function planifierMaj() {
+  if (majPlanifiee) return;
+  majPlanifiee = setTimeout(async () => { majPlanifiee = null; await chargerEquipe(); await chargerEtat(); }, 1200);
+}
+async function chargerEquipe() { try { S.equipe = await api("/api/equipe"); rendreAgentsDroite(); if (S.vue === "agents") vueAgents(); } catch (e) {} }
+async function chargerEtat() {
+  try {
+    S.etat = await api("/api/etat");
+    $("#nbNotifs").innerHTML = S.etat.non_lues ? `<span class="pastille">${S.etat.non_lues}</span>` : "";
+    const b = $("#badgeVal"); if (b) b.innerHTML = S.etat.validations ? `<span class="pastille">${S.etat.validations}</span>` : "";
+    document.title = (S.etat.non_lues ? `(${S.etat.non_lues}) ` : "") + "Atelier · Basalte";
+  } catch (e) {}
+}
+
+// ------------------------------------------------------------------ navigation
+const VUES = [["espace","Espace"],["agents","Agents"],["graphe","Graphe"],["activite","Activité"],["taches","Tâches"],
+  ["validations","Validations"],["cluster","Cluster"],["historique","Historique"]];
+function rendreNav() {
+  $("#nav").innerHTML = VUES.map(([k, n]) => `<a href="#/${k}" data-v="${k}" class="${S.vue === k ? "actif" : ""}">${n}${k === "validations" ? '<span id="badgeVal"></span>' : ""}</a>`).join("");
+  chargerEtat();
+}
+window.addEventListener("hashchange", router);
+function router() {
+  const [v, arg] = location.hash.replace(/^#\/?/, "").split("/");
+  S.vue = v || "espace"; S.ecouteurs.clear(); rendreNav();
+  ({espace: () => vueEspace(arg), agents: vueAgents, agent: () => vueAgent(arg), fil: () => vueFil(arg), graphe: () => vueGraphe(arg),
+    activite: vueActivite, taches: vueTaches, validations: vueValidations, cluster: vueCluster, historique: vueHistorique}[S.vue] || vueEspace)();
+}
+
+// ------------------------------------------------------------------ ESPACE (conversation principale)
+async function vueEspace(cid) {
+  if (cid) S.conv = cid;
+  $("#main").innerHTML = `<div class="espace" id="espace">
+    <aside class="colonne gauche" id="gauche"></aside>
+    <section class="centre" id="centre"></section>
+    <aside class="colonne droite" id="droite"></aside></div>`;
+  await chargerConversations();
+  if (S.conv && !S.conversations.find(c => c.id === S.conv)) S.conv = null;
+  rendreCentre();
+  S.ecouteurs.add(e => {
+    if (S.conv && e.conv_id === S.conv) rafraichirConv();
+    if (["mission","fil_principal","notification"].includes(e.type)) chargerConversations();
+  });
+}
+async function chargerConversations() {
+  S.conversations = await api("/api/conversations" + (S.filtre ? "?q=" + encodeURIComponent(S.filtre) : ""));
+  rendreGauche();
+}
+function rendreGauche() {
+  const g = $("#gauche"); if (!g) return;
+  const groupes = [["attente","En attente de toi"],["en_cours","En cours"],["pause","En pause"],["erreur","En erreur"],["terminee","Terminées"],["annulee","Annulées"]];
+  const projets = [...new Set(S.conversations.map(c => c.projet).filter(Boolean))];
+  let html = `<button class="primaire" style="width:100%" id="btnNouv">+ Nouvelle mission</button>
+    <input id="rech" placeholder="Rechercher…" style="width:100%;margin-top:10px" value="${h(S.filtre)}">`;
+  for (const [k, n] of groupes) {
+    const l = S.conversations.filter(c => (c.etat || "terminee") === k);
+    if (!l.length) continue;
+    html += `<h4>${n} · ${l.length}</h4>` + l.map(c => `<a class="conv ${c.id === S.conv ? "actif" : ""}" href="#/espace/${c.id}">
+      <span class="t">${h(c.titre)}</span><span class="m">${jour(c.maj)}${c.projet ? " · " + h(c.projet) : ""}</span></a>`).join("");
+  }
+  if (!S.conversations.length) html += `<p class="petit" style="margin:14px 4px">${S.filtre ? "Rien trouvé." : "Aucune conversation pour l'instant."}</p>`;
+  if (projets.length) html += `<h4>Projets</h4>` + projets.map(p => `<a class="conv" data-projet="${h(p)}"><span class="t">▣ ${h(p)}</span></a>`).join("");
+  html += `<h4>Applications</h4>` + (S.etat.liens || []).map(l => `<a class="conv" href="${h(l.url)}" target="_blank" rel="noopener"><span class="t">↗ ${h(l.nom)}</span></a>`).join("");
+  g.innerHTML = html;
+  $("#btnNouv").onclick = () => { S.conv = null; location.hash = "#/espace"; rendreCentre(); };
+  let tempo; $("#rech").oninput = e => { clearTimeout(tempo); tempo = setTimeout(() => { S.filtre = e.target.value; chargerConversations(); }, 300); };
+  g.querySelectorAll("[data-projet]").forEach(a => a.onclick = () => { S.filtre = a.dataset.projet; chargerConversations(); });
+}
+
+function rendreCentre() {
+  const c = $("#centre"); if (!c) return;
+  if (!S.conv) {
+    c.innerHTML = `<div class="fil"><div class="vide"><h2 style="color:var(--texte);font-weight:600">Nouvelle mission</h2>
+      <p>Écris ta demande. Nestor la reçoit, fait son plan et confie le travail aux autres agents.<br>Tu suis chaque agent en direct, ici et dans son propre fil.</p></div></div>
+      <div class="saisie"><div style="max-width:860px;margin:0 auto 8px" class="ligne">
+      <input id="titreNouv" placeholder="Titre (facultatif)" style="flex:1"><input id="projetNouv" placeholder="Projet (facultatif, ex. Job Hunter)" style="flex:1"></div>
+      <div class="boite"><textarea id="txt" placeholder="Ex. : Analyse les offres d'emploi qui correspondent à mon profil et présente-moi les meilleures."></textarea>
+      <button class="primaire" id="envoyer">Lancer</button></div>
+      <div class="aide">Entrée pour envoyer, Maj+Entrée pour aller à la ligne. Aucune action extérieure (candidature, e-mail) ne se fait sans ta validation.</div></div>`;
+    branchSaisie(async t => {
+      const r = await api("/api/conversations", {texte: t, titre: $("#titreNouv").value, projet: $("#projetNouv").value});
+      S.conv = r.conversation; location.hash = "#/espace/" + r.conversation;
+    });
+    rendreAgentsDroite();
+    return;
+  }
+  c.innerHTML = `<div class="entete" id="entete"></div><div class="fil" id="fil"></div>
+    <div class="saisie"><div class="boite"><textarea id="txt" placeholder="Écris à Nestor…"></textarea><button class="primaire" id="envoyer">Envoyer</button></div>
+    <div class="aide" id="aide"></div></div>`;
+  branchSaisie(async t => { await api(`/api/conversations/${S.conv}/message`, {texte: t}); rafraichirConv(); });
+  rafraichirConv();
+}
+function branchSaisie(envoi) {
+  const t = $("#txt"), b = $("#envoyer");
+  const go = async () => { const v = t.value.trim(); if (!v) return; b.disabled = true;
+    try { await envoi(v); t.value = ""; } catch (e) { toast(e.message); } finally { b.disabled = false; } };
+  b.onclick = go;
+  t.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); go(); } };
+  t.focus();
+}
+let rafEnCours = null;
+function rafraichirConv() {
+  clearTimeout(rafEnCours);
+  rafEnCours = setTimeout(async () => {
+    if (!S.conv) return;
+    try { S.convData = await api("/api/conversations/" + S.conv); } catch (e) { toast(e.message); return; }
+    const evs = [];
+    for (const m of S.convData.missions) evs.push(...await api(`/api/evenements?mission=${m.id}&importants=conv&limite=600`));
+    rendreConv(evs); rendreAgentsDroite();
+  }, 250);
+}
+function rendreConv(evs) {
+  const d = S.convData, m = d.missions[d.missions.length - 1];
+  const fil = $("#fil"); if (!fil) return;
+  const enBas = fil.scrollHeight - fil.scrollTop - fil.clientHeight < 80;
+  $("#entete").innerHTML = `<h2 title="Cliquer pour renommer" id="titreConv" style="cursor:text">${h(d.conversation.titre)}</h2>
+    ${d.conversation.projet ? `<span class="etat">▣ ${h(d.conversation.projet)}</span>` : ""}
+    ${m ? `<span class="etat ${m.etat}">${MOTS[m.etat] || m.etat}</span>
+      <a href="#/graphe/${m.id}"><button class="fantome">Graphe</button></a>
+      ${m.etat === "pause" ? `<button id="bReprendre">Reprendre</button>` : ""}
+      ${["en_cours","attente"].includes(m.etat) ? `<button id="bPause">Pause</button>` : ""}
+      ${["en_cours","attente","pause","erreur"].includes(m.etat) ? `<button class="danger" id="bAnnuler">Annuler</button>` : ""}` : ""}
+    <button class="fantome" id="bModif" title="Titre et projet">✎</button>`;
+  $("#aide").textContent = m && ["en_cours","attente","pause"].includes(m.etat)
+    ? "Mission en cours : ton message est transmis aux agents qui travaillent (ils le reçoivent à leur prochaine étape)."
+    : "Mission finie : ton message lance une suite, Nestor repart du résultat précédent.";
+  if (m) {
+    const ctl = (a, q) => async () => { if (q && !await confirmer(q[0], q[1], q[2])) return;
+      try { toast((await api(`/api/missions/${m.id}/${a}`, {})).message); rafraichirConv(); } catch (e) { toast(e.message); } };
+    $("#bPause") && ($("#bPause").onclick = ctl("pause", ["Mettre en pause ?", "Les agents qui travaillent sont arrêtés et leurs cartes attendent ta reprise. Le travail déjà fait est gardé.", "Mettre en pause"]));
+    $("#bReprendre") && ($("#bReprendre").onclick = ctl("reprendre"));
+    $("#bAnnuler") && ($("#bAnnuler").onclick = ctl("annuler", ["Annuler la mission ?", "Les agents sont arrêtés et les cartes non finies sont archivées dans Hermes. Ce qui est fini reste consultable.", "Annuler la mission"]));
+  }
+  $("#bModif").onclick = () => modifierConv(d.conversation);
+  // fil : messages + étapes de travail entre deux messages
+  const items = [...d.messages.map(x => ({k: "m", ts: x.ts, x})), ...evs.filter(e => !["notification","fil_principal","mission"].includes(e.type) && !(e.type === "carte_creee" && d.missions.some(mi => mi.racine === e.tache_id))).map(e => ({k: "e", ts: e.ts, x: e}))]
+    .sort((a, b) => a.ts - b.ts);
+  // les étapes de travail entre deux messages sont regroupées ; le dernier groupe reste ouvert pendant la mission
+  const blocs = [];
+  for (const it of items) {
+    if (it.k === "e") { const b = blocs[blocs.length - 1]; if (b && b.k === "e") b.l.push(it.x); else blocs.push({k: "e", l: [it.x]}); }
+    else blocs.push(it);
+  }
+  const actif = m && ["en_cours","attente"].includes(m.etat);
+  const ouverts = new Set([...document.querySelectorAll("#fil details.etapes[open]")].map(x => x.dataset.k));
+  let html = "";
+  blocs.forEach((b, i) => {
+    if (b.k !== "e") { html += bulle(b.x); return; }
+    const cle = String(b.l[0].id), ouvert = ouverts.has(cle) || (actif && i === blocs.length - 1);
+    html += `<details class="etapes" data-k="${cle}" ${ouvert ? "open" : ""}><summary>${b.l.length} étape(s) de travail${nomsUniques(b.l) ? " · " + h(nomsUniques(b.l)) : ""}</summary>${compacterOutils(b.l).map(ligneEv).join("")}</details>`;
+  });
+  if (m && ["en_cours"].includes(m.etat)) {
+    const actifs = S.equipe.filter(a => a.mission === m.id && ACTIFS.has(a.statut));
+    if (actifs.length) html += `<div class="msg systeme"><span class="anim">● ${actifs.map(a => `${h(a.nom)} : ${h(STATUTS[a.statut] || a.statut)}`).join(" · ")}</span></div>`;
+  }
+  fil.innerHTML = html || `<div class="vide">Rien encore.</div>`;
+  fil.querySelectorAll("[data-repondre]").forEach(b => b.onclick = () => repondre(b.dataset.repondre));
+  if (enBas) fil.scrollTop = fil.scrollHeight;
+}
+const nomsUniques = evs => [...new Set(evs.map(e => e.agent).filter(a => a && a !== "fondateur"))].map(nomAgent).join(", ");
+function ligneEv(e) {
+  const lien = e.tache_id ? ` <a href="#/fil/${h(e.tache_id)}">fil →</a>` : "";
+  let extra = "";
+  const d = safeJson(e.details);
+  if (e.type === "terminee" && d.resultat) extra = `<details><summary class="petit">résultat</summary><div class="bulle">${md(d.resultat)}</div></details>`;
+  if (e.type === "echec" && d.raison) extra = `<div class="petit pale">${h(String(d.raison).slice(0, 300))}</div>`;
+  if (e.type === "commentaire" && d.texte) extra = `<details><summary class="petit">lire</summary><div class="bulle">${md(d.texte)}</div></details>`;
+  if (e.type === "message" && d.texte) return `<div class="ev message"><span class="h">${heure(e.ts)}</span><span><b>${h(nomAgent(e.agent))}</b> : <span class="parole">${md(d.texte)}</span></span></div>`;
+  if (e.type === "outil") return `<div class="ev outil"><span class="h">${heure(e.ts)}</span><span class="pale">⚙ ${h(nomAgent(e.agent))} · ${h(e._outils ? resumeOutils(e._outils) : (d.outil || "outil"))}${lien}</span></div>`;
+  if (e.type === "delegation" && d.corps) extra = `<details><summary class="petit">consigne donnée</summary><div class="bulle">${md(d.corps)}</div></details>`;
+  return `<div class="ev ${h(e.type)}"><span class="h">${heure(e.ts)}</span><span><span class="r">${h(e.resume)}</span>${lien}${extra}</span></div>`;
+}
+// plusieurs appels d'outils à la suite d'un même agent : une seule ligne
+function compacterOutils(l) {
+  const r = [];
+  for (const e of l) {
+    const p = r[r.length - 1];
+    if (e.type === "outil" && p && p.type === "outil" && p.agent === e.agent) { p._outils.push(safeJson(e.details).outil || "outil"); continue; }
+    r.push(e.type === "outil" ? {...e, _outils: [safeJson(e.details).outil || "outil"]} : e);
+  }
+  return r;
+}
+function resumeOutils(l) { const c = {}; l.forEach(o => c[o] = (c[o] || 0) + 1); return Object.entries(c).map(([o, n]) => n > 1 ? o + " ×" + n : o).join(", "); }
+function safeJson(t) { try { return typeof t === "string" ? JSON.parse(t) : (t || {}); } catch (e) { return {}; } }
+function bulle(x) {
+  if (x.role === "systeme") return `<div class="msg systeme">${h(x.texte)}</div>`;
+  const qui = x.role === "fondateur" ? "<b>Toi</b>" : `<b>${h(nomAgent(x.agent))}</b>`;
+  const lien = x.tache_id ? ` · <a href="#/fil/${h(x.tache_id)}">fil</a>` : "";
+  const quest = x.role === "question" ? ` · attend ta réponse <button class="primaire" data-repondre="${h(x.tache_id)}" style="padding:1px 8px;font-size:12px">Répondre</button>` : "";
+  return `<div class="msg ${h(x.role)}">${avatar(x.role === "fondateur" ? "fondateur" : x.agent)}<div class="corps">
+    <div class="qui">${qui} <span class="pale">${heure(x.ts)}${lien}</span>${quest}</div><div class="bulle">${md(x.texte)}</div></div></div>`;
+}
+async function repondre(tid) {
+  const v = fenetre(`<h3>Répondre à l'agent</h3><p class="petit">Ta réponse est ajoutée à sa carte et la carte repart.</p>
+    <textarea id="rep" style="width:100%;min-height:90px"></textarea><div class="ligne" style="justify-content:flex-end;margin-top:10px">
+    <button class="fantome" id="nonx">Annuler</button><button class="primaire" id="ouix">Envoyer</button></div>`);
+  $("#nonx", v).onclick = () => v.remove();
+  $("#ouix", v).onclick = async () => { try { await api(`/api/taches/${tid}/repondre`, {texte: $("#rep", v).value}); v.remove(); toast("Réponse transmise."); rafraichirConv(); } catch (e) { toast(e.message); } };
+  $("#rep", v).focus();
+}
+function modifierConv(c) {
+  const v = fenetre(`<h3>Conversation</h3><label class="petit">Titre</label><input id="ti" style="width:100%" value="${h(c.titre)}">
+    <label class="petit">Projet ou application</label><input id="pr" style="width:100%" value="${h(c.projet || "")}" placeholder="ex. Job Hunter">
+    <div class="ligne" style="justify-content:space-between;margin-top:14px"><button class="danger" id="sup">Supprimer…</button>
+    <span><button class="fantome" id="nonx">Annuler</button> <button class="primaire" id="ouix">Enregistrer</button></span></div>`);
+  $("#nonx", v).onclick = () => v.remove();
+  $("#ouix", v).onclick = async () => { try { await api(`/api/conversations/${c.id}/modifier`, {titre: $("#ti", v).value, projet: $("#pr", v).value}); v.remove(); rafraichirConv(); chargerConversations(); } catch (e) { toast(e.message); } };
+  $("#sup", v).onclick = async () => { v.remove(); supprimerConv(c); };
+}
+async function supprimerConv(c) {
+  if (!await confirmer("Supprimer cette conversation ?", `« ${c.titre} » sera retirée de l'Atelier (messages, notifications, validations). Les cartes et l'historique restent dans Hermes. C'est définitif.`, "Supprimer")) return;
+  try { await api(`/api/conversations/${c.id}/supprimer`, {confirmation: true}); S.conv = null; toast("Conversation supprimée."); location.hash = "#/espace"; vueEspace(); }
+  catch (e) { toast(e.message); }
+}
+
+// panneau de droite : agents de la mission
+function rendreAgentsDroite() {
+  const d = $("#droite"); if (!d) return;
+  const m = S.convData && S.conv && S.convData.conversation.id === S.conv ? S.convData.missions[S.convData.missions.length - 1] : null;
+  let html = "";
+  if (m) {
+    const noeuds = m.graphe.noeuds;
+    const profils = [...new Set(noeuds.map(n => n.assignee))];
+    html += `<h4>Agents de la mission · ${profils.length}</h4>`;
+    html += profils.map(p => {
+      const a = S.equipe.find(x => x.profil === p) || {profil: p, nom: p, titre: ""};
+      const cartes = noeuds.filter(n => n.assignee === p);
+      const actuelle = cartes.find(n => n.status === "running") || cartes.find(n => n.status === "blocked") || cartes[cartes.length - 1];
+      const ici = a.mission === m.id;
+      const st = ici ? a.statut : (actuelle && {done: "fini", archived: "annulé", todo: "attend", ready: "en_file", blocked: "bloque"}[actuelle.status]) || "libre";
+      return `<div class="agent" onclick="location.hash='#/fil/${h(actuelle.id)}'">${avatar(p)}<div style="min-width:0;flex:1">
+        <div class="ligne" style="justify-content:space-between"><span class="nm">${h(a.nom)}</span><span class="rl">${p === "default" ? "coordinateur" : "sous-agent"}</span></div>
+        <div class="st st-${h(st)} ${ACTIFS.has(st) ? "anim" : ""}">● ${h(STATUTS[st] || (st === "fini" ? "A fini" : st === "annulé" ? "Annulé" : st))}</div>
+        <div class="dt">${h(actuelle.title)}</div>
+        ${ici && a.detail ? `<div class="dt pale">${h(a.detail)}</div>` : ""}
+        <div class="dt pale">${cartes.filter(c => c.status === "done").length}/${cartes.length} carte(s)${ici && a.debut ? " · depuis " + duree(Date.now()/1000 - a.debut) : ""}${ici && a.outils.length ? " · " + h(a.outils.slice(0,4).join(", ")) : ""}</div>
+        ${actuelle.last_failure_error ? `<div class="dt" style="color:var(--rouge)">${h(actuelle.last_failure_error.slice(0, 140))}</div>` : ""}
+      </div></div>`;
+    }).join("");
+    html += `<h4>Machine</h4><div class="petit">${h(S.etat.machine || "")}</div>`;
+  }
+  const autres = S.equipe.filter(a => a.statut !== "libre" && (!m || a.mission !== m.id));
+  if (autres.length) html += `<h4>Ailleurs dans l'équipe</h4>` + autres.map(a => `<div class="agent" onclick="location.hash='#/agent/${h(a.profil)}'">${avatar(a.profil)}
+    <div style="min-width:0"><span class="nm">${h(a.nom)}</span><div class="st st-${h(a.statut)}">● ${h(STATUTS[a.statut] || a.statut)}</div><div class="dt">${h(a.carte ? a.carte.title : a.detail)}</div></div></div>`).join("");
+  if (!html) html = `<h4>Équipe</h4><p class="petit">Tout le monde est libre.</p>`;
+  d.innerHTML = html;
+}
+
+// ------------------------------------------------------------------ AGENTS
+async function vueAgents() {
+  if (!S.equipe.length) await chargerEquipe();
+  const m = $("#main"); if (S.vue !== "agents") return;
+  m.innerHTML = `<div class="page"><h1>Agents</h1><div class="grille">${S.equipe.map(a => `<div class="carte" style="cursor:pointer" onclick="location.hash='#/agent/${h(a.profil)}'">
+    <div class="ligne">${avatar(a.profil).replace('class="av"', 'class="av" style="width:44px;height:44px;border-radius:50%"')}<div><h3 style="margin:0">${h(a.nom)}</h3><div class="petit">${h(a.titre)}</div></div></div>
+    <div class="st st-${h(a.statut)} ${ACTIFS.has(a.statut) ? "anim" : ""}" style="margin-top:8px">● ${h(STATUTS[a.statut] || a.statut)}${a.role_mission ? ` <span class="pale">· ${h(a.role_mission)}</span>` : ""}</div>
+    ${a.carte ? `<div class="petit">${h(a.carte.title)}</div>` : ""}${a.detail ? `<div class="petit pale">${h(a.detail)}</div>` : ""}
+    <div class="petit pale" style="margin-top:6px">${a.debut ? "Depuis " + duree(Date.now()/1000 - a.debut) + " · " : ""}${a.modele ? "Modèle " + h(a.modele) + " · " : ""}${a.cartes_faites} carte(s) finie(s)</div>
+    ${a.machine ? `<div class="petit pale">${h(a.machine)}</div>` : ""}
+    ${a.outils.length ? `<div class="petit pale">Outils : ${h(a.outils.join(", "))}</div>` : ""}
+    ${a.erreur ? `<div class="petit" style="color:var(--rouge)">${h(a.erreur.slice(0, 160))}</div>` : ""}</div>`).join("")}</div></div>`;
+}
+async function vueAgent(profil) {
+  const d = await api("/api/agents?profil=" + encodeURIComponent(profil));
+  const a = d.statut || d.agent;
+  $("#main").innerHTML = `<div class="page"><div class="ligne">${avatar(profil).replace('class="av"', 'class="av" style="width:56px;height:56px;border-radius:50%"')}
+    <div><h1 style="margin:0">${h(d.agent.nom)}</h1><div class="petit">${h(d.agent.titre)} · profil Hermes « ${h(profil)} »</div>
+    <div class="st st-${h(a.statut)}">● ${h(STATUTS[a.statut] || a.statut || "")} ${a.detail ? `<span class="pale">· ${h(a.detail)}</span>` : ""}</div></div></div>
+    <h4 class="pale" style="margin-top:18px">CARTES (fils d'exécution)</h4>
+    <table><tr><th>Carte</th><th>État</th><th>Mission</th><th>Créée</th><th>Essais</th></tr>${d.cartes.map(c => `<tr class="clic" onclick="location.hash='#/fil/${h(c.id)}'">
+      <td>${h(c.title)}<div class="petit pale mono">${h(c.id)}</div></td><td><span class="etat ${h(c.status)}">${h(MOTS[c.status] || c.status)}</span></td>
+      <td class="petit">${c.mission ? h(c.mission) : "<span class=pale>hors Atelier</span>"}</td><td class="petit">${jour(c.created_at)}</td><td>${c.sessions}</td></tr>`).join("") || `<tr><td colspan=5 class="pale">Aucune carte.</td></tr>`}</table>
+    <h4 class="pale" style="margin-top:18px">AUTRES CONVERSATIONS (Discord, tâches planifiées)</h4>
+    <table><tr><th>Titre</th><th>Source</th><th>Début</th><th>Messages</th><th>Outils</th></tr>${d.sessions.map(s => `<tr class="clic" onclick="location.hash='#/fil/session:${h(profil)}:${h(s.id)}'">
+      <td>${h(s.title || s.id)}</td><td class="petit">${h(s.source)}</td><td class="petit">${jour(s.started_at)}</td><td>${s.message_count}</td><td>${s.tool_call_count}</td></tr>`).join("")}</table></div>`;
+}
+
+// ------------------------------------------------------------------ FIL D'UN AGENT (une carte = un ou plusieurs essais)
+let filCourant = null;
+async function vueFil(arg, garderScroll) {
+  if (!arg) { location.hash = "#/agents"; return; }
+  filCourant = arg;
+  let d;
+  try {
+    if (arg.startsWith("session:")) { const [, p, id] = arg.split(":"); d = await api(`/api/session?profil=${encodeURIComponent(p)}&id=${encodeURIComponent(id)}`); }
+    else d = await api("/api/taches/" + encodeURIComponent(arg));
+  } catch (e) { $("#main").innerHTML = `<div class="page"><p>${h(e.message)}</p></div>`; return; }
+  if (filCourant !== arg || S.vue !== "fil") return;
+  const t = d.carte;
+  const ancien = $("#pageFil"), y = ancien ? ancien.scrollTop : 0, bas = ancien && ancien.scrollHeight - ancien.scrollTop - ancien.clientHeight < 120;
+  const ouverts = new Set([...document.querySelectorAll("#pageFil details[open][data-k]")].map(x => x.dataset.k));
+  let html = `<div class="page" id="pageFil">`;
+  if (t) {
+    const actions = [];
+    if (["running","blocked","triage","todo"].includes(t.status)) actions.push(`<button id="fRelancer">${t.status === "running" ? "Relancer l'essai" : "Relancer"}</button>`);
+    if (t.status !== "done" && t.status !== "archived") actions.push(`<button id="fConsigne">Consigne</button>`, `<select id="fReass"><option value="">Réassigner à…</option>${S.equipe.filter(a => a.profil !== t.assignee).map(a => `<option value="${h(a.profil)}">${h(a.nom)}</option>`).join("")}</select>`,
+      `<label class="petit">Priorité <input id="fPrio" type="number" value="${t.priority || 0}" style="width:60px"></label>`, `<button class="danger" id="fAnnuler">Annuler la carte</button>`);
+    if (t.status === "blocked") actions.unshift(`<button class="primaire" id="fRepondre">Répondre et débloquer</button>`);
+    html += `<div class="ligne" style="margin-bottom:6px">${avatar(t.assignee).replace('class="av"', 'class="av" style="width:46px;height:46px;border-radius:50%"')}
+      <div style="flex:1;min-width:240px"><h1 style="margin:0">${h(t.title)}</h1><div class="petit">${h(t.agent.nom)} · ${h(t.agent.titre)} · <span class="mono">${h(t.id)}</span>
+      ${d.mission ? ` · mission <a href="#/graphe/${h(d.mission)}">${h(d.mission)}</a>` : ""}${t.createur ? ` · confiée par la carte <a href="#/fil/${h(t.createur)}">${h(t.createur)}</a>` : t.created_by ? ` · créée par ${h(t.created_by)}` : ""}</div></div>
+      <span class="etat ${h(t.status)}">${h(MOTS[t.status] || t.status)}</span></div>
+      <div class="ligne" style="margin:10px 0 14px">${actions.join("")}</div>`;
+    if (t.parents.length || t.enfants.length) html += `<div class="petit" style="margin-bottom:10px">${t.parents.length ? "Attend : " + t.parents.map(p => `<a href="#/fil/${h(p)}">${h(p)}</a>`).join(", ") : ""} ${t.enfants.length ? " · Débloque : " + t.enfants.map(p => `<a href="#/fil/${h(p)}">${h(p)}</a>`).join(", ") : ""}</div>`;
+    html += `<details class="reflexion" data-k="corps" ${ouverts.has("corps") ? "open" : ""}><summary>Mission confiée à l'agent (corps de la carte)</summary><pre class="bloc">${h(t.corps || "")}</pre></details>`;
+    if (d.essais.length) html += `<table style="margin:10px 0"><tr><th>Essai</th><th>Début</th><th>Durée</th><th>Issue</th><th>IA pendant l'essai (relais)</th></tr>${d.essais.map(r => `<tr><td class="mono">#${r.id}</td>
+      <td class="petit">${jour(r.started_at)}</td><td>${duree((r.ended_at || Date.now()/1000) - r.started_at)}</td><td><span class="etat ${r.outcome === "completed" ? "done" : r.outcome ? "echec" : "running"}">${h(r.outcome || "en cours")}</span>${r.error ? `<div class="petit" style="color:var(--rouge)">${h(r.error.slice(0, 200))}</div>` : ""}</td>
+      <td class="petit">${r.ressources && r.ressources.demandes_relais ? `${r.ressources.demandes_relais} demande(s) · ${Object.entries(r.ressources.par_serveur).map(([k, v]) => h(k) + " ×" + v).join(", ")} · calcul ${duree(r.ressources.duree_ia_s)} · file ${duree(r.ressources.attente_s)}` : "—"}</td></tr>`).join("")}</table>`;
+  }
+  if (!d.sessions.length) html += `<p class="petit">Pas encore de conversation enregistrée pour cette carte : le travailleur Hermes n'a pas démarré.</p>`;
+  for (const s of d.sessions) {
+    const info = s.session || {};
+    html += `<h4 class="pale" style="margin:18px 0 6px">ESSAI ${s.run ? "#" + s.run : ""} · ${h(s.agent.nom)} · ${jour(info.started_at)} · ${h(info.model || "")} · ${info.message_count ?? "?"} messages, ${info.tool_call_count ?? "?"} outils
+      ${info.ended_at ? "· fini (" + h(info.end_reason || "") + ")" : info.last_activity_description ? `· <span class="anim">${h(info.last_activity_description)}</span>` : ""}</h4>`;
+    const resultats = {}; s.messages.filter(x => x.role === "tool").forEach(x => resultats[x.appel] = x);
+    let premier = true;
+    for (const x of s.messages) {
+      if (x.role === "user") {
+        html += `<details class="reflexion" data-k="u${x.id}" ${ouverts.has("u" + x.id) ? "open" : ""}><summary>${premier ? "Contexte de départ envoyé à l'agent" : "Message reçu en cours de travail"} · ${heure(x.ts)}</summary><pre class="bloc">${h(x.texte)}</pre></details>`;
+        premier = false;
+      } else if (x.role === "assistant") {
+        if (x.reflexion) html += `<details class="reflexion" data-k="r${x.id}" ${ouverts.has("r" + x.id) ? "open" : ""}><summary>Réflexion brute du modèle · ${heure(x.ts)}</summary><pre class="bloc">${h(x.reflexion)}</pre></details>`;
+        if (x.texte && x.texte.trim()) html += `<div class="msg" style="margin-left:0">${avatar(s.profil)}<div class="corps"><div class="qui"><b>${h(s.agent.nom)}</b> <span class="pale">${heure(x.ts)}</span></div><div class="bulle">${md(x.texte)}</div></div></div>`;
+        for (const ap of x.appels) {
+          const r = resultats[ap.id];
+          const err = r && /^\s*(\{"error"|error|erreur|traceback)/i.test(r.texte || "");
+          const etat = !r ? `<span class="etat running anim">en cours</span>` : err ? `<span class="etat echec">erreur</span>` : `<span class="etat done">ok · ${duree(r.ts - x.ts)}</span>`;
+          html += `<details class="outil ${err ? "erreur" : ""}" data-k="o${ap.id}" ${ouverts.has("o" + ap.id) ? "open" : ""}><summary><span>⚙</span><span class="nomo">${h(ap.outil)}</span>
+            <span class="petit pale" style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${h(resumeArgs(ap.arguments))}</span><span class="petit pale">${heure(x.ts)}</span>${etat}</summary>
+            <div class="contenu"><div class="petit pale">Arguments (sans secrets)</div><pre class="bloc">${h(typeof ap.arguments === "string" ? ap.arguments : JSON.stringify(ap.arguments, null, 2))}</pre>
+            ${r ? `<div class="petit pale">Résultat · ${heure(r.ts)}</div><pre class="bloc">${h(r.texte)}</pre>` : ""}</div></details>`;
+        }
+      }
+    }
+  }
+  if (d.commentaires && d.commentaires.length) html += `<h4 class="pale" style="margin:18px 0 6px">COMMENTAIRES DE LA CARTE</h4>` + d.commentaires.map(c => `<div class="msg" style="margin-left:0">${avatar(c.author)}<div class="corps"><div class="qui"><b>${h(c.author === "fondateur" ? "Toi" : nomAgent(c.author))}</b> <span class="pale">${jour(c.created_at)}</span></div><div class="bulle">${md(c.body)}</div></div></div>`).join("");
+  if (t && t.resultat) html += `<h4 class="pale" style="margin:18px 0 6px">RÉSULTAT TRANSMIS</h4><div class="bulle">${md(t.resultat)}</div>`;
+  html += `</div>`;
+  $("#main").innerHTML = html;
+  const p = $("#pageFil"); p.scrollTop = garderScroll ? (bas ? p.scrollHeight : y) : 0;
+  if (t) brancherActionsCarte(t);
+  S.ecouteurs.clear();
+  let tempo;
+  S.ecouteurs.add(e => { if (e.tache_id === arg || (!t && e.session_id)) { clearTimeout(tempo); tempo = setTimeout(() => vueFil(arg, true), 700); } });
+}
+function resumeArgs(a) {
+  if (!a || typeof a !== "object") return String(a || "");
+  return Object.entries(a).slice(0, 3).map(([k, v]) => `${k}=${typeof v === "string" ? v.slice(0, 70) : JSON.stringify(v).slice(0, 70)}`).join("  ");
+}
+function brancherActionsCarte(t) {
+  const act = async (a, corps, msg) => { try { toast((await api(`/api/taches/${t.id}/${a}`, corps || {})).message || msg); setTimeout(() => vueFil(t.id, true), 600); } catch (e) { toast(e.message); } };
+  $("#fRelancer") && ($("#fRelancer").onclick = async () => { if (t.status === "running" && !await confirmer("Relancer l'essai ?", "L'essai en cours est arrêté puis la carte repart de zéro avec le même agent.", "Relancer", false)) return; act("relancer"); });
+  $("#fAnnuler") && ($("#fAnnuler").onclick = async () => { if (await confirmer("Annuler cette carte ?", "L'agent est arrêté et la carte est archivée dans Hermes.", "Annuler la carte")) act("annuler"); });
+  $("#fReass") && ($("#fReass").onchange = async e => { const p = e.target.value; if (!p) return; if (await confirmer("Réassigner ?", `La carte passe à ${nomAgent(p)}. Si elle tourne, l'essai en cours est arrêté.`, "Réassigner", false)) act("reassigner", {profil: p}); else e.target.value = ""; });
+  $("#fPrio") && ($("#fPrio").onchange = e => act("priorite", {priorite: +e.target.value}, "Priorité changée"));
+  const ecrire = (a, titre) => () => { const v = fenetre(`<h3>${titre}</h3><textarea id="rep" style="width:100%;min-height:90px"></textarea><div class="ligne" style="justify-content:flex-end;margin-top:10px"><button class="fantome" id="nonx">Annuler</button><button class="primaire" id="ouix">Envoyer</button></div>`);
+    $("#nonx", v).onclick = () => v.remove(); $("#ouix", v).onclick = () => { act(a, {texte: $("#rep", v).value}, "Transmis."); v.remove(); }; $("#rep", v).focus(); };
+  $("#fConsigne") && ($("#fConsigne").onclick = ecrire("consigne", "Nouvelle consigne pour " + nomAgent(t.assignee)));
+  $("#fRepondre") && ($("#fRepondre").onclick = ecrire("repondre", "Réponse à " + nomAgent(t.assignee)));
+}
+
+// ------------------------------------------------------------------ GRAPHE DE MISSION
+async function vueGraphe(mid) {
+  if (!mid) {
+    const convs = await api("/api/conversations");
+    $("#main").innerHTML = `<div class="page"><h1>Graphe de mission</h1><p class="petit">Choisis une mission.</p>${convs.filter(c => c.mission).map(c => `<a class="conv" href="#/graphe/${h(c.mission)}"><span class="t">${h(c.titre)}</span><span class="m">${h(MOTS[c.etat] || c.etat)} · ${jour(c.maj)}</span></a>`).join("") || "<p class=pale>Aucune mission.</p>"}</div>`;
+    return;
+  }
+  const m = await api("/api/missions/" + mid);
+  const evs = await api(`/api/evenements?mission=${mid}&importants=1&limite=500`);
+  const g = m.graphe, N = {};
+  g.noeuds.forEach(n => N[n.id] = n);
+  // profondeur : par délégation et par dépendance
+  const prof = {};
+  const calc = (id, vus = new Set()) => { if (prof[id] != null) return prof[id]; if (vus.has(id)) return 0; vus.add(id);
+    const avant = [...g.delegations.filter(e => e.a === id).map(e => e.de), ...g.dependances.filter(e => e.a === id).map(e => e.de)].filter(x => N[x]);
+    return prof[id] = avant.length ? Math.max(...avant.map(x => calc(x, vus))) + 1 : 0; };
+  g.noeuds.forEach(n => calc(n.id));
+  const cols = {}; g.noeuds.forEach(n => (cols[prof[n.id]] ||= []).push(n));
+  const W = 230, H = 74, GX = 70, GY = 22, pos = {};
+  let maxY = 0;
+  Object.entries(cols).forEach(([c, l]) => l.forEach((n, i) => { pos[n.id] = {x: 20 + c * (W + GX), y: 20 + i * (H + GY)}; maxY = Math.max(maxY, pos[n.id].y + H); }));
+  const largeur = 40 + (Math.max(0, ...Object.keys(cols).map(Number)) + 1) * (W + GX);
+  const couleur = s => ({running: "#4fd6ff", done: "#4cc38a", blocked: "#f0a35a", todo: "#a68bff", ready: "#a68bff", archived: "#66738a", triage: "#ef6b6b"}[s] || "#93a0b4");
+  const fleche = (a, b, cls) => { const p = pos[a], q = pos[b]; if (!p || !q) return "";
+    const x1 = p.x + W, y1 = p.y + H / 2, x2 = q.x, y2 = q.y + H / 2, mx = (x1 + x2) / 2;
+    return `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2 - 6},${y2}" fill="none" stroke="${cls === "dep" ? "#66738a" : "#a68bff"}" stroke-width="1.6" ${cls === "dep" ? 'stroke-dasharray="5 4"' : ""} marker-end="url(#pointe${cls})"/>`; };
+  const svg = `<svg width="${largeur}" height="${maxY + 30}" style="max-width:none">
+    <defs><marker id="pointedel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#a68bff"/></marker>
+    <marker id="pointedep" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#66738a"/></marker></defs>
+    ${g.delegations.map(e => fleche(e.de, e.a, "del")).join("")}${g.dependances.map(e => fleche(e.de, e.a, "dep")).join("")}
+    ${g.noeuds.map(n => { const p = pos[n.id]; return `<g class="noeud" onclick="location.hash='#/fil/${n.id}'" transform="translate(${p.x},${p.y})">
+      <rect width="${W}" height="${H}" rx="8" fill="#111722" stroke="${couleur(n.status)}" stroke-width="${n.status === "running" ? 2 : 1}"/>
+      <rect width="4" height="${H}" rx="2" fill="${h(n.agent.accent || "#7aa2ff")}"/>
+      <text x="14" y="20" fill="#dce5f0" font-size="13" font-weight="600">${h(n.agent.nom)}</text>
+      <text x="${W - 10}" y="20" fill="${couleur(n.status)}" font-size="11" text-anchor="end">${h(MOTS[n.status] || n.status)}</text>
+      <text x="14" y="40" fill="#93a0b4" font-size="12">${h(n.title.length > 34 ? n.title.slice(0, 33) + "…" : n.title)}</text>
+      <text x="14" y="60" fill="#66738a" font-size="11">${n.essais} essai(s)${n.attend.length ? " · attend " + n.attend.length + " carte(s)" : ""}${n.last_failure_error ? " · erreur" : ""}</text></g>`; }).join("")}</svg>`;
+  $("#main").innerHTML = `<div class="page"><div class="ligne" style="justify-content:space-between"><h1>${h(m.titre)}</h1>
+    <span><span class="etat ${m.etat}">${h(MOTS[m.etat] || m.etat)}</span> <a href="#/espace/${h(m.conv_id)}"><button>Conversation</button></a></span></div>
+    <p class="petit">Trait plein violet : délégation (qui a créé la carte). Pointillé : dépendance (la carte attend la fin de l'autre). Clique une carte pour ouvrir son fil.</p>
+    <div style="overflow-x:auto;border:1px solid var(--bord);border-radius:8px;background:#0d121b;padding:6px">${g.noeuds.length ? svg : "<p class='pale' style='padding:12px'>Pas encore de carte.</p>"}</div>
+    <h4 class="pale" style="margin-top:18px">CHRONOLOGIE</h4><div>${evs.map(ligneEv).join("") || "<p class=pale>Rien encore.</p>"}</div></div>`;
+  let tempo; S.ecouteurs.add(e => { if (e.mission_id === mid) { clearTimeout(tempo); tempo = setTimeout(() => S.vue === "graphe" && vueGraphe(mid), 1500); } });
+}
+
+// ------------------------------------------------------------------ ACTIVITÉ
+async function vueActivite() {
+  const f = S.filtreAct || {agent: "", type: "", tout: false};
+  S.filtreAct = f;
+  const q = new URLSearchParams({limite: 300}); if (f.agent) q.set("agent", f.agent); if (f.type) q.set("type", f.type); if (!f.tout) q.set("importants", "1");
+  const evs = await api("/api/evenements?" + q);
+  const types = ["delegation","carte_creee","demarrage","outil","resultat","message","commentaire","terminee","bloquee","echec","reprise","controle","mission","notification"];
+  $("#main").innerHTML = `<div class="page"><h1>Activité</h1><div class="ligne" style="margin-bottom:12px">
+    <select id="aAg"><option value="">Tous les agents</option>${S.equipe.map(a => `<option value="${h(a.profil)}" ${f.agent === a.profil ? "selected" : ""}>${h(a.nom)}</option>`).join("")}<option value="fondateur" ${f.agent === "fondateur" ? "selected" : ""}>Toi (contrôles)</option></select>
+    <select id="aTy"><option value="">Tous les types</option>${types.map(t => `<option ${f.type === t ? "selected" : ""}>${t}</option>`).join("")}</select>
+    <label class="petit"><input type="checkbox" id="aTout" ${f.tout ? "checked" : ""}> détails (outils, messages)</label></div>
+    <div id="listeAct">${evs.reverse().map(e => ligneActivite(e)).join("") || "<p class=pale>Rien.</p>"}</div></div>`;
+  $("#aAg").onchange = e => { f.agent = e.target.value; vueActivite(); };
+  $("#aTy").onchange = e => { f.type = e.target.value; vueActivite(); };
+  $("#aTout").onchange = e => { f.tout = e.target.checked; vueActivite(); };
+  const detail = new Set(["resultat","reflexion","outil","message","consigne","fil_principal"]);
+  S.ecouteurs.add(e => { if ((f.agent && e.agent !== f.agent) || (f.type && e.type !== f.type) || (!f.tout && detail.has(e.type))) return;
+    const l = $("#listeAct"); if (l) l.insertAdjacentHTML("afterbegin", ligneActivite(e)); });
+}
+function ligneActivite(e) {
+  return `<div class="ev ${h(e.type)}" style="border-bottom:1px solid var(--bord);padding:6px 0"><span class="h">${jour(e.ts)}</span>
+    <span style="flex:1"><span class="etat">${h(e.type)}</span> <span class="n">${e.agent ? h(e.agent === "fondateur" ? "Toi" : nomAgent(e.agent)) : ""}</span> · <span class="r">${h(e.resume)}</span>
+    ${e.tache_id ? ` <a href="#/fil/${h(e.tache_id)}">fil</a>` : ""}${e.conv_id ? ` · <a href="#/espace/${h(e.conv_id)}">conversation</a>` : ""}${e.machine ? `<div class="petit pale">${h(e.machine)}</div>` : ""}</span></div>`;
+}
+
+// ------------------------------------------------------------------ TÂCHES
+async function vueTaches() {
+  const l = await api("/api/taches");
+  const grp = [["running","En cours"],["blocked","Bloquées (attendent ta réponse ou une validation)"],["ready","Prêtes (en file)"],["todo","En attente d'une autre carte"],["triage","Échecs à trier"],["review","En relecture"],["done","Finies"]];
+  let html = `<div class="page"><h1>Tâches</h1><p class="petit">Toutes les cartes du kanban de Hermes, y compris celles lancées hors de l'Atelier (Discord, réunions).</p>`;
+  for (const [k, n] of grp) {
+    const x = l.filter(t => t.status === k).slice(0, k === "done" ? 30 : 200); if (!x.length) continue;
+    html += `<h4 class="pale" style="margin-top:16px">${n.toUpperCase()} · ${x.length}</h4><table><tr><th>Carte</th><th>Agent</th><th>Mission</th><th>Pourquoi elle attend</th><th>Essais</th><th>Créée</th></tr>
+      ${x.map(t => `<tr class="clic" onclick="location.hash='#/fil/${h(t.id)}'"><td>${h(t.title)}${t.last_failure_error ? `<div class="petit" style="color:var(--rouge)">${h(t.last_failure_error.slice(0, 140))}</div>` : ""}</td>
+      <td>${h(t.agent.nom)}</td><td class="petit">${t.mission_titre ? h(t.mission_titre) : "<span class=pale>hors Atelier</span>"}</td>
+      <td class="petit">${t.status === "todo" && t.attend.length ? "attend « " + t.attend.map(h).join(" », « ") + " »" : t.status === "ready" ? "en file : le répartiteur va la lancer" : t.status === "blocked" ? "attend une réponse humaine" : ""}</td>
+      <td>${t.essais}</td><td class="petit">${jour(t.created_at)}</td></tr>`).join("")}</table>`;
+  }
+  $("#main").innerHTML = html + "</div>";
+  let tempo; S.ecouteurs.add(e => { if (["carte_creee","delegation","demarrage","terminee","bloquee","echec","reprise","archivee"].includes(e.type)) { clearTimeout(tempo); tempo = setTimeout(() => S.vue === "taches" && vueTaches(), 1500); } });
+}
+
+// ------------------------------------------------------------------ VALIDATIONS
+async function vueValidations() {
+  const l = await api("/api/validations");
+  const bloquees = (await api("/api/taches")).filter(t => t.status === "blocked");
+  $("#main").innerHTML = `<div class="page"><h1>Validations</h1>
+    <div class="bandeau bleu petit">Une validation porte sur le contenu exact montré ici (son empreinte). Si l'agent change le contenu ou les destinataires, il faudra valider de nouveau. Le code est redemandé à chaque validation. Les candidatures de Job Hunter gardent en plus leur propre code d'envoi.</div>
+    ${l.map(v => `<div class="carte" style="margin-bottom:12px;${v.etat === "attente" ? "border-color:#6b4a25" : ""}"><div class="ligne" style="justify-content:space-between">
+      <h3>${h(v.titre)}</h3><span class="etat ${v.etat === "attente" ? "attente" : v.etat === "approuvee" ? "terminee" : v.etat === "refusee" ? "erreur" : "annulee"}">${h({attente: "à valider", approuvee: "approuvée", refusee: "refusée", perimee: "périmée"}[v.etat] || v.etat)}</span></div>
+      <div class="petit">Demandée par ${h(nomAgent(v.agent))} · ${jour(v.ts)} · <a href="#/fil/${h(v.tache_id)}">fil</a>${v.conv_id ? ` · <a href="#/espace/${h(v.conv_id)}">conversation</a>` : ""}</div>
+      ${v.destinataires ? `<div style="margin-top:6px"><b>Destinataires :</b> ${h(v.destinataires)}</div>` : ""}
+      <pre class="bloc">${h(v.contenu)}</pre><div class="petit pale mono">empreinte ${h(v.empreinte)}</div>
+      ${v.etat === "attente" ? `<div class="ligne" style="margin-top:10px"><input placeholder="Note (facultatif)" id="note${v.id}" style="flex:1"><button class="danger" data-dec="refuser" data-id="${v.id}">Refuser</button><button class="primaire" data-dec="approuver" data-id="${v.id}">Approuver ce contenu exact</button></div>`
+        : v.decide_ts ? `<div class="petit">Décidé le ${jour(v.decide_ts)} par ${h(v.decide_par || "")}${v.note ? " · " + h(v.note) : ""}</div>` : v.note ? `<div class="petit">${h(v.note)}</div>` : ""}</div>`).join("") || `<p class="pale">Aucune validation demandée pour l'instant.</p>`}
+    ${bloquees.length ? `<h4 class="pale" style="margin-top:18px">CARTES QUI ATTENDENT UNE RÉPONSE</h4>` + bloquees.map(t => `<div class="ev"><span class="r">${h(t.agent.nom)} · ${h(t.title)}</span> <a href="#/fil/${h(t.id)}">ouvrir et répondre</a></div>`).join("") : ""}</div>`;
+  document.querySelectorAll("[data-dec]").forEach(b => b.onclick = async () => {
+    const pin = await demanderCode(b.dataset.dec === "approuver" ? "Approuver ce contenu" : "Refuser", "Tape le code du cluster pour confirmer.");
+    if (pin === null) return;
+    try { const r = await api(`/api/validations/${b.dataset.id}/${b.dataset.dec}`, {pin, note: $("#note" + b.dataset.id).value}); toast("Validation " + (r.etat === "approuvee" ? "approuvée" : "refusée")); vueValidations(); chargerEtat(); }
+    catch (e) { toast(e.message); vueValidations(); }
+  });
+  S.ecouteurs.add(e => { if (e.type === "notification" || e.type === "bloquee") setTimeout(() => S.vue === "validations" && vueValidations(), 800); });
+}
+
+// ------------------------------------------------------------------ CLUSTER
+async function vueCluster() {
+  const d = await api("/api/cluster"), c = d.etat || {};
+  if (c.erreur) { $("#main").innerHTML = `<div class="page"><h1>Cluster</h1><div class="bandeau">${h(c.erreur)}</div></div>`; return; }
+  const jg = (v, max, txt) => max ? `<div class="petit">${txt}</div><div class="jauge"><i style="width:${Math.min(100, 100 * v / max)}%"></i></div>` : "";
+  const srv = Object.entries(c.serveurs || {}).map(([k, s]) => { const m = s.machine || {};
+    return `<div class="carte"><div class="ligne" style="justify-content:space-between"><h3>${h(s.nom)}</h3><span class="etat ${s.en_ligne ? "terminee" : "annulee"}">${s.en_ligne ? "IA en ligne" : "IA arrêtée"}</span></div>
+      <div class="petit pale">${h(s.role)}</div>
+      ${m.ram_totale_mo ? jg(m.ram_totale_mo - m.ram_libre_mo, m.ram_totale_mo, `Mémoire vive : ${m.ram_libre_mo} Mo libres sur ${m.ram_totale_mo}`) : ""}
+      ${m.vram_totale_mo ? jg(m.vram_utilisee_mo, m.vram_totale_mo, `Carte graphique : ${m.vram_utilisee_mo} / ${m.vram_totale_mo} Mo`) : ""}
+      ${m.charge_gpu != null ? jg(m.charge_gpu, 100, `Charge de la carte : ${m.charge_gpu} %`) : ""}
+      ${m.temp_gpu ? `<div class="petit">Température : ${Math.round(m.temp_gpu)} °C</div>` : ""}
+      ${s.charges && s.charges.length ? `<div class="petit">Modèle chargé : ${h(s.charges.map(x => x.nom || x.name || x).join(", "))}</div>` : ""}
+      ${m.hermes != null ? `<div class="petit">Hermes : ${m.hermes ? "en marche" : "arrêté"} · Salle : ${m.salle ? "en marche" : "arrêtée"}</div>` : ""}
+      ${s.erreur && !s.en_ligne ? `<div class="petit pale">${h(s.erreur)}</div>` : ""}<div class="petit pale">Demandes en cours : ${s.requetes_en_cours ?? 0}</div></div>`; }).join("");
+  const fz = c.fusion || {}, auto = (c.auto || {}).amd || {};
+  $("#main").innerHTML = `<div class="page"><h1>Cluster</h1>
+    <div class="bandeau bleu"><b>Où tournent les agents maintenant :</b> ${h(d.machine)}</div>
+    <div class="grille">${srv}
+      <div class="carte"><h3>Partage de PC-AMD</h3><div class="petit">Mode : <b>${c.mode === "prete" ? "prêté à l'IA" : "repris pour toi"}</b> (${h(c.mode_par || "")}, ${jour(c.mode_depuis)})</div>
+        <div class="petit">Mode automatique : ${auto.actif === false ? "en pause" : auto.vu_a ? "actif" : "pas de nouvelles"}${auto.jeu ? " · jeu détecté : " + h(auto.jeu) : ""}</div>
+        <div class="petit">Fusion des 2 cartes : ${h(fz.etat || "non")}${fz.depuis ? " depuis " + jour(fz.depuis) : ""}${fz.en_ligne === false ? " · <span style='color:var(--rouge)'>ne répond pas</span>" : ""}</div>
+        <p class="petit pale">Pour prêter ou reprendre PC-AMD, utilise la <a href="${location.protocol}//${location.hostname}:11500/" target="_blank">page du cluster</a> ou les raccourcis de PC-AMD.</p></div>
+      <div class="carte"><h3>Aujourd'hui</h3>${Object.entries(c.aujourdhui || {}).filter(([k, v]) => typeof v !== "object").map(([k, v]) => `<div class="petit">${h(k)} : <b>${h(v)}</b></div>`).join("")}
+        <div class="petit">En file au relais : <b>${(c.en_attente || []).length}</b></div></div>
+      <div class="carte"><h3>Alertes</h3>${(c.alertes || []).map(a => `<div class="petit" style="color:var(--orange)">${h(a.message)}</div>`).join("") || "<div class='petit pale'>Aucune.</div>"}</div></div>
+    <h4 class="pale" style="margin-top:18px">DERNIÈRES DEMANDES D'IA</h4><table><tr><th>Heure</th><th>Serveur</th><th>Modèle</th><th>File</th><th>Calcul</th><th>Pourquoi</th></tr>
+    ${(c.journal || []).slice(0, 15).map(j => `<tr><td class="mono petit">${h(j.heure || "")}</td><td>${h(j.serveur || j.evenement || "")}</td><td class="petit">${h(j.modele || "")}</td><td>${j.attente_s != null ? duree(j.attente_s) : ""}</td><td>${j.duree_s != null ? duree(j.duree_s) : ""}</td><td class="petit">${h(j.resultat || "")}</td></tr>`).join("")}</table></div>`;
+  clearTimeout(S.tCluster); S.tCluster = setTimeout(() => S.vue === "cluster" && vueCluster(), 10000);
+}
+
+// ------------------------------------------------------------------ HISTORIQUE ET RECHERCHE
+async function vueHistorique() {
+  $("#main").innerHTML = `<div class="page"><h1>Historique</h1><input id="hq" placeholder="Chercher dans les conversations, les messages et l'activité des agents…" style="width:100%;max-width:720px">
+    <div id="hres" style="margin-top:14px"></div></div>`;
+  const charger = async () => {
+    const q = $("#hq").value.trim();
+    if (!q) {
+      const l = await api("/api/conversations");
+      $("#hres").innerHTML = `<table><tr><th>Conversation</th><th>Projet</th><th>État</th><th>Dernière activité</th><th></th></tr>${l.map(c => `<tr><td><a href="#/espace/${h(c.id)}">${h(c.titre)}</a></td><td class="petit">${h(c.projet || "")}</td>
+        <td><span class="etat ${h(c.etat)}">${h(MOTS[c.etat] || c.etat || "")}</span></td><td class="petit">${jour(c.maj)}</td><td><button class="fantome" data-sup="${h(c.id)}">Supprimer</button></td></tr>`).join("")}</table>`;
+      document.querySelectorAll("[data-sup]").forEach(b => b.onclick = () => supprimerConv(l.find(c => c.id === b.dataset.sup)).then(charger));
+      return;
+    }
+    const r = await api("/api/recherche?q=" + encodeURIComponent(q));
+    $("#hres").innerHTML = `<h4 class="pale">CONVERSATIONS</h4>${r.conversations.map(c => `<a class="conv" href="#/espace/${h(c.id)}"><span class="t">${h(c.titre)}</span></a>`).join("") || "<p class=pale>Aucune.</p>"}
+      <h4 class="pale">MESSAGES</h4>${r.messages.map(m => `<div class="ev"><span class="h">${jour(m.ts)}</span><a href="#/espace/${h(m.conv_id)}">${h(m.texte)}</a></div>`).join("") || "<p class=pale>Aucun.</p>"}
+      <h4 class="pale">ACTIVITÉ DES AGENTS</h4>${r.evenements.map(ligneActivite).join("") || "<p class=pale>Rien.</p>"}`;
+  };
+  let tempo; $("#hq").oninput = () => { clearTimeout(tempo); tempo = setTimeout(charger, 300); };
+  charger();
+}
+
+// ------------------------------------------------------------------ NOTIFICATIONS
+$("#btnNotifs").onclick = async () => {
+  const c = $("#calqueNotifs");
+  if (c.innerHTML) { c.innerHTML = ""; return; }
+  const l = await api("/api/notifications");
+  c.innerHTML = `<div class="notifs"><div class="ligne" style="justify-content:space-between;padding:4px 6px"><b>Notifications</b><button class="fantome" id="toutLu">Tout marquer lu</button></div>
+    ${l.map(n => `<div class="notif ${n.lue ? "" : "nonlue"}" data-conv="${h(n.conv_id || "")}" data-tache="${h(n.tache_id || "")}"><div><b>${h(n.titre)}</b></div><div class="petit">${h(n.texte || "")}</div><div class="petit pale">${jour(n.ts)}</div></div>`).join("") || "<p class='petit pale' style='padding:8px'>Rien.</p>"}</div>`;
+  $("#toutLu").onclick = async () => { await api("/api/notifications", {}); c.innerHTML = ""; chargerEtat(); };
+  c.querySelectorAll(".notif").forEach(n => n.onclick = () => { c.innerHTML = ""; location.hash = n.dataset.conv ? "#/espace/" + n.dataset.conv : n.dataset.tache ? "#/fil/" + n.dataset.tache : "#/activite"; });
+};
+document.addEventListener("click", e => { const c = $("#calqueNotifs"); if (c.innerHTML && !c.contains(e.target) && e.target.closest("#btnNotifs") === null) c.innerHTML = ""; });
+
+// ------------------------------------------------------------------ démarrage
+async function demarrer() {
+  const moi = await (await fetch("/api/moi")).json();
+  if (!moi.connecte) return demanderConnexion();
+  await chargerEtat();
+  S.dernier = S.etat.dernier_evenement || 0;
+  await chargerEquipe();
+  ouvrirFlux();
+  router();
+  setInterval(chargerEquipe, 15000);   // durées et statuts qui changent sans événement
+}
+demarrer();
+</script>
+</body>
+</html>
