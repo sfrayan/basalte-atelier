@@ -1,6 +1,6 @@
 ![Atelier Basalte](assets/banniere.png)
 
-<p align="center">![Licence MIT](https://img.shields.io/badge/licence-MIT-386BFF) ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-00D9FF) ![Python](https://img.shields.io/badge/Python-3.11%2B-925CFF) ![Sans dépendance](https://img.shields.io/badge/d%C3%A9pendances-aucune-111B2B)</p>
+<p align="center"><img alt="Licence MIT" src="https://img.shields.io/badge/licence-MIT-386BFF"> <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%7C%2011-00D9FF"> <img alt="Python" src="https://img.shields.io/badge/Python-3.11%2B-925CFF"> <img alt="Sans dépendance" src="https://img.shields.io/badge/d%C3%A9pendances-aucune-111B2B"></p>
 
 <p align="center"><b>Le poste de travail de l'équipe d'IA : des salons comme sur Discord, et en plus ce que chaque agent fait vraiment, à la seconde près.</b></p>
 
