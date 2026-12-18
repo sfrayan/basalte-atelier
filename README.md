@@ -28,6 +28,8 @@
 - ✋ **Préciser ou arrêter** un agent pendant qu'il travaille.
 - 🔐 **Validations** : ce qui sort de la maison attend ton accord, avec ton code.
 - 🖥️ **Machines** : les deux cartes graphiques et la file d'attente du contrôleur.
+- 🎙️ **Dictée** : tu parles au lieu de taper ; ta voix est transcrite sur le PC de l'IA (Whisper), rien ne sort.
+- 🪟 **Une vraie application** : un raccourci « Basalte Lab » qui s'ouvre dans sa propre fenêtre, et des panneaux en verre dépoli.
 - ⌨️ `Ctrl+K` pour aller partout, `@nom` pour choisir qui répond.
 
 Pensé pour le **portable posé à côté** : on le laisse ouvert comme un écran de suivi.

@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atelier Basalte</title>
+<link rel="manifest" href="/statique/manifest.webmanifest">
+<link rel="icon" href="/statique/icone.svg" type="image/svg+xml">
+<meta name="theme-color" content="#15181a">
 <style>
 /* Atelier Basalte : la roche volcanique en colonnes. Fond de basalte, texte couleur lichen,
    olivine (le cristal vert du basalte) pour ce qui travaille, magma pour ce qui t'attend. */
@@ -170,6 +173,9 @@ textarea{resize:none}
 .saisie textarea:focus{outline:none}
 .saisie .aide{font-size:12px;color:var(--cendre);margin:6px 4px 0}
 .saisie .aide b{color:var(--brume);font-weight:600}
+.micro{display:inline-flex;align-items:center;gap:6px;border-radius:9px;padding:6px 9px}
+.micro.ecoute{color:#1b0f08;background:var(--magma)}.micro.ecoute svg{animation:pouls 1.2s ease-in-out infinite}
+.micro.ecrit{color:var(--olivine)}.micro .temps{font-size:12px}
 .suggest{position:absolute;bottom:100%;left:20px;background:var(--coulee);border:1px solid var(--fissure);border-radius:10px;padding:6px;min-width:260px;box-shadow:0 12px 30px rgba(0,0,0,.45);z-index:20}
 .suggest .membre{padding:5px 8px}.suggest .membre.sel{background:var(--strate2)}
 
@@ -229,6 +235,38 @@ svg text{font-family:var(--corps)}
 .siege .n{font:600 14px var(--titre)}
 .forum{display:grid;gap:10px}
 
+/* ---------- verre : des panneaux translucides et flous posés sur une chaussée de basalte */
+body{background:#0c1114 url(/statique/fond.svg) center/cover fixed}
+.app{height:100vh;padding:10px;gap:10px;box-sizing:border-box}
+.rail,.liste,.principal,.equipe{border:1px solid rgba(255,255,255,.07);border-radius:16px;overflow:hidden;
+  -webkit-backdrop-filter:blur(26px) saturate(1.35);backdrop-filter:blur(26px) saturate(1.35);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.rail{background:rgba(12,15,16,.5);border-right:1px solid rgba(255,255,255,.07)}
+.liste,.equipe{background:rgba(22,27,29,.55)}
+.principal{background:rgba(29,35,38,.6)}
+.liste .tete,.principal .tete{background:transparent;border-bottom-color:rgba(255,255,255,.06)}
+.equipe .colonnade{border-bottom-color:rgba(255,255,255,.06)}
+.item:hover,.membre:hover{background:rgba(255,255,255,.05)}.item.actif{background:rgba(255,255,255,.09)}
+.msg:hover{background:rgba(255,255,255,.025)}
+.saisie .boite{background:rgba(40,47,51,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.bloc{background:rgba(22,27,29,.6)}
+input,select{background:rgba(10,13,14,.55)}
+.fenetre,.notifs,.suggest{background:rgba(27,31,34,.88);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
+.voile{background:rgba(8,10,11,.45)}
+body.opaque{background:var(--roche)}
+body.opaque .rail,body.opaque .liste,body.opaque .principal,body.opaque .equipe{backdrop-filter:none;-webkit-backdrop-filter:none}
+body.opaque .rail{background:var(--roche)}body.opaque .liste,body.opaque .equipe{background:var(--coulee)}body.opaque .principal{background:var(--strate)}
+@media (prefers-reduced-transparency:reduce){.rail,.liste,.principal,.equipe{backdrop-filter:none;-webkit-backdrop-filter:none}.liste,.equipe{background:var(--coulee)}.principal{background:var(--strate)}}
+/* onglets du panneau de droite */
+.onglets-d{display:flex;gap:2px;padding:8px 8px 0;flex:none}
+.onglets-d button{flex:1;background:none;border:none;border-radius:8px;color:var(--cendre);font-size:12.5px;padding:6px 4px}
+.onglets-d button:hover{color:var(--lichen);background:rgba(255,255,255,.05)}
+.onglets-d button.actif{color:var(--lichen);background:rgba(255,255,255,.09)}
+.legende-col{font-size:11.5px;color:var(--cendre);margin:0 0 6px}
+.machine-d{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.06)}
+.machine-d .jauge{height:8px}
+.ev-d{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.04);font-size:12.5px;color:var(--brume);cursor:pointer}
+.ev-d:hover{background:rgba(255,255,255,.04)}.ev-d .h{font:11px var(--code);color:var(--cendre);margin-right:6px}
+@media (max-width:820px){.app{padding:0;gap:0}.rail,.liste,.principal,.equipe{border-radius:0}}
 @media (max-width:1280px){.app{grid-template-columns:68px 240px minmax(0,1fr)}.equipe{display:none}}
 @media (max-width:820px){.app{grid-template-columns:60px minmax(0,1fr)}.liste{display:none}.app.liste-ouverte{grid-template-columns:60px 1fr}.app.liste-ouverte .liste{display:flex}.app.liste-ouverte .principal{display:none}}
 </style>
@@ -248,12 +286,16 @@ svg text{font-family:var(--corps)}
       <div class="mini" title="Carte graphique de PC-NVIDIA"><div class="barre" id="bN"><i style="height:0"></i></div>NVIDIA</div>
       <div class="mini" title="Carte graphique de PC-AMD"><div class="barre" id="bA"><i style="height:0"></i></div>AMD</div>
       <a class="r" href="#" id="btnNotifs" title="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg><span class="compte" id="cNotifs"></span></a>
+      <a class="r" href="#" id="btnVerre" title="Transparence : activée"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M4 14 14 4M9 20 20 9"/></svg></a>
       <span class="direct" id="direct" title="Connexion en direct"></span>
     </div>
   </nav>
   <aside class="liste" id="liste"><div class="tete"><h1 id="titreListe">Salons</h1></div><div class="defile" id="contenuListe"></div></aside>
   <main class="principal" id="principal"></main>
-  <aside class="equipe" id="equipe"><div class="colonnade" id="colonnade"></div><div class="defile" id="membres"></div></aside>
+  <aside class="equipe" id="equipe">
+    <nav class="onglets-d" aria-label="Supervision"><button data-o="agents" class="actif">Agents</button><button data-o="missions">Missions</button><button data-o="machines">Machines</button><button data-o="evenements">Événements</button></nav>
+    <div id="volet-agents" style="display:flex;flex-direction:column;min-height:0;flex:1"><div class="colonnade" id="colonnade"></div><div class="defile" id="membres"></div></div>
+    <div id="volet-autre" class="defile" style="display:none"></div></aside>
 </div>
 <div id="calque"></div>
 <script>
@@ -349,7 +391,8 @@ function demanderConnexion() {
 }
 
 // ================================================================== état
-const S = {equipe: [], salons: [], infoSalons: {}, conversations: [], conv: null, convData: null, etat: {}, cluster: {}, dernier: 0,
+const IMPORTANTS = new Set(["delegation", "carte_creee", "demarrage", "terminee", "bloquee", "echec", "reprise", "controle", "mission", "validation"]);
+const S = {journal: [], onglet: "agents", machines: {}, equipe: [], salons: [], infoSalons: {}, conversations: [], conv: null, convData: null, etat: {}, cluster: {}, dernier: 0,
   ecouteurs: new Set(), sec: "salons", salon: null, msgs: [], vus: JSON.parse(localStorage.getItem("basalte-vus") || "{}"), filtre: ""};
 const agent = p => S.equipe.find(a => a.profil === p);
 const nomAgent = p => p === "fondateur" ? "Fondateur" : (agent(p) || {}).nom || p || "?";
@@ -373,13 +416,15 @@ function ouvrirFlux() {
     const e = JSON.parse(m.data);
     S.dernier = Math.max(S.dernier, e.id);
     if (e.type === "salon") return surSalon(e);
+    if (IMPORTANTS.has(e.type)) { S.journal.unshift(e); S.journal.length = Math.min(S.journal.length, 60); if (S.onglet === "evenements") rendreVolet(); }
+    if (["mission", "fil_principal"].includes(e.type)) { chargerConversations().then(() => { if (S.sec === "salons") rendreListe(); if (S.onglet === "missions") rendreVolet(); }); }
     S.ecouteurs.forEach(f => { try { f(e); } catch (err) { console.error(err); } });
     planifierMaj();
   });
   // états poussés par le serveur dès qu'ils changent : rien n'est redemandé à intervalle
   source.addEventListener("equipe", m => { S.equipe = JSON.parse(m.data) || S.equipe; rendreColonnade(); rendreMembres();
     if (S.sec === "equipe" && S.vue === "equipe") vueEquipe(); if (S.sec === "equipe") rendreListe(); });
-  source.addEventListener("machines", m => appliquerMachines(JSON.parse(m.data) || {}));
+  source.addEventListener("machines", m => { S.machines = JSON.parse(m.data) || {}; appliquerMachines(S.machines); if (S.onglet === "machines") rendreVolet(); });
   source.addEventListener("salons", async () => { await chargerSalons(); if (S.sec === "salons") rendreListe(); });
 }
 function planifierMaj() {
@@ -435,7 +480,7 @@ function rendreColonnade() {
       <text x="${x + cw / 2}" y="${H + 15}" text-anchor="middle" font-size="10.5" fill="${fam === "libre" ? "#6a7479" : "#b5bcbf"}">${h(a.nom.slice(0, 3))}</text></g>`;
   }).join("");
   const actifs = S.equipe.filter(a => famille(a.statut) === "actif").length, att = S.equipe.filter(a => a.statut === "bloque").length;
-  c.innerHTML = `<svg viewBox="-2 -4 ${W + 4} ${H + 22}" role="group" aria-label="Activité de l'équipe">${cols}</svg>
+  c.innerHTML = `<div class="legende-col">Activité de chaque agent : plus la colonne est haute, plus il travaille.</div><svg viewBox="-2 -4 ${W + 4} ${H + 22}" role="group" aria-label="Activité de l'équipe">${cols}</svg>
     <div class="lg"><span>${actifs ? `<b style="color:var(--olivine)">${actifs}</b> au travail` : "Équipe au repos"}</span><span>${att ? `<b style="color:var(--magma)">${att}</b> t'attend${att > 1 ? "ent" : ""}` : `${S.equipe.length - actifs} au repos`}</span></div>`;
   $$(".col", c).forEach(g => { const go = () => location.hash = "#/agent/" + g.dataset.p; g.onclick = go; g.onkeydown = e => { if (e.key === "Enter") go(); }; });
 }
@@ -473,6 +518,37 @@ function rendreMembres() {
   $$(".membre", d).forEach(x => { const go = () => location.hash = x.dataset.fil ? "#/fil/" + x.dataset.fil : "#/agent/" + x.dataset.p;
     x.onclick = go; x.onkeydown = e => { if (e.key === "Enter") go(); }; });
 }
+
+// ================================================================== panneau de droite à onglets
+function choisirOnglet(o) {
+  S.onglet = o;
+  $$(".onglets-d button").forEach(b => b.classList.toggle("actif", b.dataset.o === o));
+  $("#volet-agents").style.display = o === "agents" ? "flex" : "none";
+  $("#volet-autre").style.display = o === "agents" ? "none" : "block";
+  rendreVolet();
+}
+function rendreVolet() {
+  const v = $("#volet-autre"); if (!v || S.onglet === "agents") return;
+  if (S.onglet === "missions") {
+    const l = S.conversations.filter(c => c.etat && c.etat !== "annulee").slice(0, 30);
+    v.innerHTML = l.map(c => `<a class="item" href="#/missions/${c.id}" style="align-items:flex-start;padding:8px"><span class="ic" style="color:${c.etat === "en_cours" ? "var(--olivine)" : ["attente", "erreur"].includes(c.etat) ? "var(--magma)" : "var(--cendre)"}">◆</span>
+      <span style="min-width:0;flex:1"><span class="n" style="display:block">${h(c.titre)}</span><span class="s">${h(MOTS[c.etat] || c.etat)}, ${jour(c.maj)}</span></span></a>`).join("") || `<p class="petit" style="padding:12px">Pas encore de mission.</p>`;
+  } else if (S.onglet === "machines") {
+    const srv = (S.machines.serveurs) || {};
+    v.innerHTML = Object.values(srv).map(s => `<div class="machine-d"><div class="ligne" style="justify-content:space-between"><b>${h(s.nom)}</b><span class="etat ${s.en_ligne ? "terminee" : "annulee"}">${s.en_ligne ? "IA en ligne" : "IA arrêtée"}</span></div>
+      ${s.en_ligne ? `<div class="petit" style="margin-top:6px">Carte graphique occupée à ${s.charge_gpu ?? "?"} %</div><div class="jauge"><i style="width:${s.charge_gpu || 0}%"></i></div>` : ""}</div>`).join("") +
+      `<p class="petit" style="padding:8px">${h(S.machines.machine || "")}</p><p style="padding:0 8px"><a href="#/cluster">Tout le détail des machines</a></p>`;
+  } else if (S.onglet === "evenements") {
+    v.innerHTML = S.journal.map(e => `<div class="ev-d" data-u="${e.tache_id ? "#/fil/" + h(e.tache_id) : e.conv_id ? "#/missions/" + h(e.conv_id) : ""}"><span class="h">${heureS(e.ts)}</span>${e.agent ? `<b style="color:${h(accent(e.agent))}">${h(nomAgent(e.agent))}</b> ` : ""}${h(e.resume)}</div>`).join("")
+      || `<p class="petit" style="padding:12px">Les événements importants s'afficheront ici dès qu'ils arrivent.</p>`;
+    $$(".ev-d", v).forEach(d => d.onclick = () => { if (d.dataset.u) location.hash = d.dataset.u; });
+  }
+}
+$$(".onglets-d button").forEach(b => b.onclick = () => choisirOnglet(b.dataset.o));
+function appliquerVerre() { const opaque = localStorage.getItem("basalte-opaque") === "1"; document.body.classList.toggle("opaque", opaque); $("#btnVerre").title = "Transparence : " + (opaque ? "désactivée" : "activée"); }
+$("#btnVerre").onclick = e => { e.preventDefault(); localStorage.setItem("basalte-opaque", localStorage.getItem("basalte-opaque") === "1" ? "0" : "1"); appliquerVerre(); };
+appliquerVerre();
+if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("/sw.js").catch(() => {});
 
 // ================================================================== navigation
 window.addEventListener("hashchange", router);
@@ -512,6 +588,9 @@ async function rendreListe() {
     const ordre = ["LA RUCHE", "ATELIERS", "SYSTÈMES", "ACCUEIL"];
     const cats = Object.keys(parCat).sort((a, b) => (ordre.indexOf(a) + 99) % 99 - (ordre.indexOf(b) + 99) % 99);
     let html = `<input class="chercher" placeholder="Aller à…  (Ctrl+K)" id="ouvrirPalette" readonly>`;
+    const actives = S.conversations.filter(c => ["en_cours", "attente", "pause", "erreur"].includes(c.etat));
+    if (actives.length) html += `<div class="groupe">Missions actives · ${actives.length}</div>` + actives.map(c => `<a class="item" href="#/missions/${c.id}" title="${h(c.titre)}">
+      <span class="ic" style="color:${c.etat === "en_cours" ? "var(--olivine)" : "var(--magma)"}">◆</span><span class="n">${h(c.titre)}</span><span class="s">${h(MOTS[c.etat] || "")}</span></a>`).join("");
     const plies = JSON.parse(localStorage.getItem("basalte-plies") || '["SYSTÈMES","ACCUEIL"]');
     for (const cat of cats) {
       const plie = plies.includes(cat) && !parCat[cat].some(s => s.id === S.salon);
@@ -658,6 +737,49 @@ function ligneMessage(m, tete) {
     <div class="qui"><b style="color:${h(coul)}">${h(nom)}</b>${vers}<span class="t">${heure(m.ts)}</span>${m.source === "atelier" ? `<span class="src">Atelier</span>` : ""}${src}</div>
     ${corps}${pieces}${outils}${travail}${erreur}</div></div>`;
 }
+// ---------------------------------------------------------------- dictée : tu parles, Whisper écrit (sur PC-NVIDIA)
+const MICRO = {enr: null, morceaux: [], debut: 0, minuteur: null};
+function brancherMicro(t, envoyer, ajuster) {
+  const m = document.createElement("button");
+  m.className = "nu micro"; m.type = "button"; m.title = "Parler (Ctrl+M) : clique, parle, reclique. Le texte s'écrit ici.";
+  m.setAttribute("aria-label", "Dicter un message");
+  m.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="temps"></span>`;
+  envoyer.before(m);
+  const etat = (cls, txt = "") => { m.className = "nu micro " + cls; $(".temps", m).textContent = txt; };
+  const inserer = texte => { if (!texte) { toast("Je n'ai rien entendu."); return; }
+    const debut = t.selectionStart ?? t.value.length, avant = t.value.slice(0, debut), apres = t.value.slice(t.selectionEnd ?? debut);
+    const ajout = (avant && !/\s$/.test(avant) ? " " : "") + texte + (apres && !/^\s/.test(apres) ? " " : "");
+    t.value = avant + ajout + apres; t.selectionStart = t.selectionEnd = (avant + ajout).length; ajuster(); t.focus(); };
+  const arreter = () => { if (MICRO.enr && MICRO.enr.state === "recording") MICRO.enr.stop(); };
+  const demarrer = async () => {
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+      toast("Le micro n'est permis que dans l'application Basalte Lab (raccourci du menu Démarrer), pas dans un onglet ordinaire.", 7000); return; }
+    let flux;
+    try { flux = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}); }
+    catch (e) { toast("Micro refusé ou introuvable : autorise-le pour Basalte Lab."); return; }
+    MICRO.morceaux = []; MICRO.debut = Date.now();
+    MICRO.enr = new MediaRecorder(flux, {mimeType: MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : ""});
+    MICRO.enr.ondataavailable = e => e.data.size && MICRO.morceaux.push(e.data);
+    MICRO.enr.onstop = async () => {
+      clearInterval(MICRO.minuteur); flux.getTracks().forEach(p => p.stop());
+      const son = new Blob(MICRO.morceaux, {type: "audio/webm"});
+      if (Date.now() - MICRO.debut < 600) { etat(""); return; }
+      etat("ecrit", "j'écris…"); m.disabled = true;
+      try { const r = await fetch("/api/dicter", {method: "POST", headers: {"X-Atelier": "1", "Content-Type": "audio/webm"}, body: son});
+        const d = await r.json(); if (!r.ok) throw new Error(d.erreur || "erreur " + r.status); inserer(d.texte); }
+      catch (e) { toast(e.message); }
+      finally { m.disabled = false; etat(""); }
+    };
+    MICRO.enr.start(250);
+    etat("ecoute", "0 s");
+    MICRO.minuteur = setInterval(() => etat("ecoute", Math.round((Date.now() - MICRO.debut) / 1000) + " s"), 1000);
+  };
+  m.onclick = () => MICRO.enr && MICRO.enr.state === "recording" ? arreter() : demarrer();
+  t.addEventListener("keydown", e => { if (e.key === "Enter" && MICRO.enr && MICRO.enr.state === "recording") { e.preventDefault(); e.stopImmediatePropagation(); arreter(); } }, true);
+  MICRO.basculer = () => m.onclick();
+}
+document.addEventListener("keydown", e => { if (e.ctrlKey && e.key.toLowerCase() === "m" && MICRO.basculer) { e.preventDefault(); MICRO.basculer(); } });
+
 function brancherSaisie(envoi, mentions) {
   const t = $("#txt"), b = $("#envoyer");
   const ajuster = () => { t.style.height = "auto"; t.style.height = Math.min(240, t.scrollHeight) + "px"; };
@@ -666,6 +788,7 @@ function brancherSaisie(envoi, mentions) {
   const go = async () => { const v = t.value.trim(); if (!v) return; b.disabled = true;
     try { await envoi(v); t.value = ""; ajuster(); } catch (e) { toast(e.message); } finally { b.disabled = false; t.focus(); } };
   b.onclick = go;
+  brancherMicro(t, b, ajuster);
   t.oninput = () => {
     ajuster(); if (!mentions) return;
     const avant = t.value.slice(0, t.selectionStart), m = avant.match(/@([\wÀ-ÿ'-]*)$/);

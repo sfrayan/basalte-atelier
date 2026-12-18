@@ -28,6 +28,7 @@ import socketserver
 import sqlite3
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import traceback
@@ -254,6 +255,54 @@ class Hermes:
 
 # ======================================================================== le collecteur
 
+class Dictee:
+    """Ta voix en texte, sur PC-NVIDIA : un processus dictee.py (Whisper de la Salle) chargé à la première dictée,
+    arrêté après 10 minutes sans dictée pour rendre la mémoire."""
+    PYTHON = Path(r"C:\Users\AI\salle\venv\Scripts\python.exe")
+
+    def __init__(self):
+        self.proc = None
+        self.verrou = threading.Lock()
+        self.derniere = 0.0
+        threading.Thread(target=self._veiller, daemon=True, name="dictee").start()
+
+    def _demarrer(self):
+        if not self.PYTHON.exists():
+            raise RuntimeError("le Python de la Salle est introuvable, la dictée ne peut pas démarrer")
+        self.proc = subprocess.Popen([str(self.PYTHON), str(DOSSIER / "dictee.py")], stdin=subprocess.PIPE,
+                                     stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
+                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        if json.loads(self.proc.stdout.readline() or "{}").get("pret") is not True:
+            self.proc = None
+            raise RuntimeError("Whisper n'a pas pu se charger")
+
+    def transcrire(self, audio: bytes) -> str:
+        with self.verrou:
+            if not self.proc or self.proc.poll() is not None:
+                self._demarrer()
+            fd, chemin = tempfile.mkstemp(suffix=".webm", prefix="dictee-")
+            try:
+                with os.fdopen(fd, "wb") as f:
+                    f.write(audio)
+                self.proc.stdin.write(json.dumps({"fichier": chemin}) + "\n")
+                self.proc.stdin.flush()
+                rep = json.loads(self.proc.stdout.readline() or '{"erreur": "la dictée s\'est arrêtée"}')
+            finally:
+                os.unlink(chemin)
+            self.derniere = time.time()
+            if "erreur" in rep:
+                raise RuntimeError("dictée impossible : " + rep["erreur"])
+            return rep["texte"]
+
+    def _veiller(self):
+        while True:
+            time.sleep(60)
+            with self.verrou:
+                if self.proc and self.proc.poll() is None and time.time() - self.derniere > 600:
+                    self.proc.terminate()
+                    self.proc = None
+
+
 class Atelier:
     def __init__(self, conf: dict):
         self.conf = conf
@@ -277,6 +326,7 @@ class Atelier:
         r = self.base.un("SELECT max(id) AS m FROM evenements")
         self.dernier_id = (r or {}).get("m") or 0
         self.salons = Salons(self)
+        self.dictee = Dictee()
 
     # ------------------------------------------------------------ boucles
     def demarrer(self) -> None:
@@ -1177,7 +1227,8 @@ def fabriquer(atelier: Atelier):
             self.send_response(code)
             self.send_header("Content-Type", type_)
             self.send_header("Content-Length", str(len(corps)))
-            self.send_header("Cache-Control", "no-store")
+            if "Cache-Control" not in (extra or {}):
+                self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
             for k, v in (extra or {}).items():
@@ -1251,6 +1302,14 @@ def fabriquer(atelier: Atelier):
                     return self.envoyer(204, b"")
                 if chemin.startswith("/portrait/"):
                     return self.portrait(chemin.rsplit("/", 1)[-1])
+                m_stat = re.fullmatch(r"/statique/([a-z0-9-]+\.(svg|png|ico|webmanifest))", chemin)
+                if m_stat and (DOSSIER / "statique" / m_stat.group(1)).is_file():
+                    types = {"svg": "image/svg+xml", "png": "image/png", "ico": "image/x-icon", "webmanifest": "application/manifest+json"}
+                    return self.envoyer(200, (DOSSIER / "statique" / m_stat.group(1)).read_bytes(), types[m_stat.group(2)],
+                                        {"Cache-Control": "max-age=3600"})
+                if chemin == "/sw.js":
+                    return self.envoyer(200, (DOSSIER / "statique" / "sw.js").read_bytes(), "text/javascript; charset=utf-8",
+                                        {"Service-Worker-Allowed": "/"})
                 if chemin == "/api/connexion" and self.command == "POST":
                     return self.connexion()
                 if chemin == "/api/moi":
@@ -1299,6 +1358,11 @@ def fabriquer(atelier: Atelier):
                 return self.flux(q)
             if morceaux[:2] == ["api", "salons"]:
                 return a.salons.api(self, morceaux, q, P)
+            if chemin == "/api/dicter" and P:
+                n = int(self.headers.get("Content-Length") or 0)
+                if not 0 < n <= 25_000_000:
+                    raise ValueError("enregistrement vide ou trop long")
+                return self.json(200, {"texte": a.dictee.transcrire(self.rfile.read(n))})
             if chemin == "/api/etat":
                 return self.json(200, {"collecte": a.erreur_collecte or "ok", "vu_a": a.vu_a, "machine": a.machine_actuelle,
                                        "dernier_evenement": a.dernier_id, "liens": conf.get("liens", []),
