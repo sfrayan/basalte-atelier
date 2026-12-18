@@ -1302,9 +1302,9 @@ def fabriquer(atelier: Atelier):
                     return self.envoyer(204, b"")
                 if chemin.startswith("/portrait/"):
                     return self.portrait(chemin.rsplit("/", 1)[-1])
-                m_stat = re.fullmatch(r"/statique/([a-z0-9-]+\.(svg|png|ico|webmanifest))", chemin)
+                m_stat = re.fullmatch(r"/statique/([a-z0-9-]+\.(svg|png|ico|webmanifest|ps1))", chemin)
                 if m_stat and (DOSSIER / "statique" / m_stat.group(1)).is_file():
-                    types = {"svg": "image/svg+xml", "png": "image/png", "ico": "image/x-icon", "webmanifest": "application/manifest+json"}
+                    types = {"svg": "image/svg+xml", "png": "image/png", "ico": "image/x-icon", "webmanifest": "application/manifest+json", "ps1": "text/plain; charset=utf-8"}
                     return self.envoyer(200, (DOSSIER / "statique" / m_stat.group(1)).read_bytes(), types[m_stat.group(2)],
                                         {"Cache-Control": "max-age=3600"})
                 if chemin == "/sw.js":

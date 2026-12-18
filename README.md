@@ -58,6 +58,9 @@ basalte-atelier/
 │   ├── basalte.html          la nouvelle interface (salons, colonnade, Ctrl+K)
 │   ├── atelier.html          l'ancienne interface, sur /ancien
 │   ├── salons.py             le miroir en lecture du serveur Discord
+│   ├── dictee.py             la dictée : ta voix en texte avec Whisper, sur le PC de l'IA
+│   ├── installer-app.ps1     installe l'application « Basalte Lab » (fenêtre à part, icône)
+│   ├── statique/             icônes, fond, manifeste de l'application
 │   ├── atelier.json          réglages (liens, adresses)
 │   └── installer-atelier.ps1 tâche planifiée + pare-feu (réseau local seulement)
 ├── docs/                     la documentation
